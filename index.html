@@ -2684,13 +2684,19 @@ const TEACHERS = [
 ];
 
 const RPT_BANK = [
-  { label: "Al-Quran: Bacaan & Tajwid Surah Al-Fatihah", subj: "القرآن", topic: "تلاوة دان تجويد سورة الفاتحة", obj: "موريد داڤت ممباچ سورة الفاتحة دڠن برتجويد دان لنچر.", act: "1. باچاءن چونتوه ڬورو<br>2. تسميع برڤاسڠن<br>3. ڤنيلاين", bbm: "مصحف، اوديو" },
-  { label: "Aqidah: Rukun Iman & Beriman kepada Allah", subj: "عقيدة", topic: "روكون إيمان دان برإيمان كڤد الله", obj: "موريد داڤت مڽاتكن 6 روكون إيمان دڠن بتول.", act: "1. ڤنرڠن ڬورو<br>2. سوءال جواب<br>3. لاتيهن برتوليس", bbm: "بوكو تيكس، لمبارن كرجا" },
-  { label: "Ibadah: Bersuci & Jenis-Jenis Air", subj: "عبادة", topic: "برسوچي دان جنيس-جنيس أير", obj: "موريد داڤت ممبيزاكن أير مطلق دان أير نجس.", act: "1. تونجوق چارا<br>2. ڤربينچڠن<br>3. كويز ريڠكس", bbm: "بوكو تيكس، كاد ڬمبر" },
-  { label: "Adab: Adab Terhadap Ibu Bapa & Guru", subj: "ادب", topic: "ادب ترهادڤ ايبو باڤ دان ڬورو", obj: "موريد داڤت مڽنارايكن 3 ادب دڠن ايبو باڤ دان ڬورو.", act: "1. چريتا ڤنديك<br>2. سيمولاسي<br>3. روموسن", bbm: "بوكو تيكس" },
-  { label: "Sirah: Kelahiran Nabi Muhammad SAW", subj: "سيرة", topic: "كلاهيرن نبي محمد صلى الله عليه وسلم", obj: "موريد داڤت مڽاتكن تاريخ دان تمڤت كلاهيرن رسول الله.", act: "1. ڤرچريتاان ڬورو<br>2. سوءال جواب<br>3. لاتيهن", bbm: "كاد ڬمبر، بوكو اكتيويتي" },
-  { label: "Jawi: Suku Kata Terbuka & Tertutup", subj: "جاوي", topic: "سوكو كات تربوك دان ترتوتوڤ", obj: "موريد داڤت مڠيجا دان منوليس 5 ڤركاتاءن جاوي.", act: "1. ڤنرڠن د ڤاڤن ڤوتيه<br>2. لاتيهن منوليس<br>3. سيمقن", bbm: "لمبارن كرجا" },
-  { label: "Bahasa Arab: Ucapan Salam & Perkenalan", subj: "بهاس عرب", topic: "التعارف والتحية", obj: "موريد داڤت مڽبوت اوچڤن سلام دڠن بتول.", act: "1. ديالوك ريڠكس<br>2. لاتيه توبي<br>3. سوءال جواب", bbm: "كاد ايمبسن" }
+  { id: "quran_1", weeks: [1,5,9,13,17,21,25,29,33,37,41], day: "Isnin", label: "M1–41 • Al-Quran: Bacaan & Tajwid Surah Al-Fatihah", subj: "القرآن", topic: "تلاوة دان تجويد سورة الفاتحة", obj: "موريد داڤت ممباچ سورة الفاتحة دڠن برتجويد دان لنچر.", act: "1. باچاءن چونتوه ڬورو<br>2. تسميع برڤاسڠن<br>3. ڤنيلاين", bbm: "مصحف، اوديو" },
+  { id: "quran_2", weeks: [2,6,10,14,18,22,26,30,34,38,42], day: "Isnin", label: "M2–42 • Al-Quran: Tasmik & Kefahaman Ayat Pilihan", subj: "القرآن", topic: "تسميع دان كفهمن ايات ڤيليهن", obj: "موريد داڤت ممباچ دان ممهمي مقصود ايات دڠن بتول.", act: "1. باچاءن براولڠ<br>2. ڤنرڠن مقصود ايات<br>3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
+  { id: "quran_3", weeks: [3,7,11,15,19,23,27,31,35,39,43], day: "Selasa", label: "M3–43 • Al-Quran: Hafazan Surah Pendek", subj: "القرآن", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر دان برتجويد.", act: "1. باچاءن چونتوه<br>2. حفظن برڤاسڠن<br>3. تسميع", bbm: "مصحف، اوديو" },
+  { id: "quran_4", weeks: [4,8,12,16,20,24,28,32,36,40,44], day: "Khamis", label: "M4–44 • Al-Quran: Tilawah & Tadarus Berkelompok", subj: "القرآن", topic: "تلاوة دان تدارس بركومڤولن", obj: "موريد داڤت منتدارس ايات القرآن دڠن كماس دان فصيح.", act: "1. باچاءن بركومڤولن<br>2. بتولكن سبوتن<br>3. ڤنيلاين", bbm: "مصحف، كاد حروف" },
+  { id: "aqidah_1", weeks: [1,6,11,16,21,26,31,36,41], day: "Isnin", label: "M1–41 • Aqidah: Rukun Iman & Beriman kepada Allah", subj: "عقيدة", topic: "روكون إيمان دان برإيمان كڤد الله", obj: "موريد داڤت مڽاتكن 6 روكون إيمان دڠن بتول.", act: "1. ڤنرڠن ڬورو<br>2. سوءال جواب<br>3. لاتيهن برتوليس", bbm: "بوكو تيكس، لمبارن كرجا" },
+  { id: "aqidah_2", weeks: [2,7,12,17,22,27,32,37,42], day: "Selasa", label: "M2–42 • Aqidah: Sifat Wajib bagi Allah", subj: "عقيدة", topic: "صيفت واجب باڬي الله", obj: "موريد داڤت مڽبوت دان ممهمي صيفت واجب باڬي الله.", act: "1. ڤنرڠن ڬورو<br>2. ڤربينچڠن<br>3. لاتيهن", bbm: "بوكو تيكس، كاد ايمبسن" },
+  { id: "ibadah_1", weeks: [3,8,13,18,23,28,33,38,43], day: "Isnin", label: "M3–43 • Ibadah: Bersuci & Jenis-Jenis Air", subj: "عبادة", topic: "برسوچي دان جنيس-جنيس أير", obj: "موريد داڤت ممبيزاكن أير مطلق دان أير نجس.", act: "1. تونجوق چارا<br>2. ڤربينچڠن<br>3. كويز ريڠكس", bbm: "بوكو تيكس، كاد ڬمبر" },
+  { id: "ibadah_2", weeks: [4,9,14,19,24,29,34,39,44], day: "Khamis", label: "M4–44 • Ibadah: Wuduk & Amali Solat", subj: "عبادة", topic: "وضوء دان عملي صلاة", obj: "موريد داڤت ملاكوكن وضوء دان صلاة دڠن سمڤورنا.", act: "1. تونجوق چارا ڬورو<br>2. لاتيه توبي عملي<br>3. ڤنيلاين", bbm: "تيكر صلاة، چارتا صلاة" },
+  { id: "adab_1", weeks: [1,5,10,15,20,25,30,35,40], day: "Selasa", label: "M1–40 • Adab: Adab Terhadap Ibu Bapa & Guru", subj: "ادب", topic: "ادب ترهادڤ ايبو باڤ دان ڬورو", obj: "موريد داڤت مڽنارايكن 3 ادب دڠن ايبو باڤ دان ڬورو.", act: "1. چريتا ڤنديك<br>2. سيمولاسي<br>3. روموسن", bbm: "بوكو تيكس" },
+  { id: "sirah_1", weeks: [2,7,12,17,22,27,32,37,42], day: "Khamis", label: "M2–42 • Sirah: Kelahiran Nabi Muhammad SAW", subj: "سيرة", topic: "كلاهيرن نبي محمد صلى الله عليه وسلم", obj: "موريد داڤت مڽاتكن تاريخ دان تمڤت كلاهيرن رسول الله.", act: "1. ڤرچريتاان ڬورو<br>2. سوءال جواب<br>3. لاتيهن", bbm: "كاد ڬمبر، بوكو اكتيويتي" },
+  { id: "jawi_1", weeks: [1,4,7,10,13,16,19,22,25,28,31,34,37,40,43], day: "Isnin", label: "M1–43 • Jawi: Suku Kata Terbuka & Tertutup", subj: "جاوي", topic: "سوكو كات تربوك دان ترتوتوڤ", obj: "موريد داڤت مڠيجا دان منوليس 5 ڤركاتاءن جاوي.", act: "1. ڤنرڠن د ڤاڤن ڤوتيه<br>2. لاتيهن منوليس<br>3. سيمقن", bbm: "لمبارن كرجا" },
+  { id: "jawi_2", weeks: [2,5,8,11,14,17,20,23,26,29,32,35,38,41,44], day: "Selasa", label: "M2–44 • Jawi: Perkataan Berimbuhan & Ejaan Jawi", subj: "جاوي", topic: "ڤركاتاءن برايمبوهن دان ايجاءن جاوي", obj: "موريد داڤت ممباچ دان منوليس ايات جاوي دڠن بتول.", act: "1. لاتيه توبي باچاءن<br>2. لاتيهن منوليس خط<br>3. سيمقن", bbm: "بوكو خط، لمبارن كرجا" },
+  { id: "arab_1", weeks: [3,6,9,12,15,18,21,24,27,30,33,36,39,42], day: "Khamis", label: "M3–42 • Bahasa Arab: Ucapan Salam & Perkenalan", subj: "بهاس عرب", topic: "التعارف والتحية", obj: "موريد داڤت مڽبوت اوچڤن سلام دڠن بتول.", act: "1. ديالوك ريڠكس<br>2. لاتيه توبي<br>3. سوءال جواب", bbm: "كاد ايمبسن" }
 ];
 
 const DAY_JAWI = { Isnin: "إثنين", Selasa: "ثلاث", Khamis: "خميس" };
@@ -3063,17 +3069,62 @@ function updateHolidayNote(isoDate) {
   }
 }
 
-function initWeekAndRPT() {
-  populateWeekDropdown();
+function refreshRPTDropdownByWeekDay() {
   const rptSel = document.getElementById("rptSelect");
-  if (rptSel && rptSel.options.length <= 1) {
-    RPT_BANK.forEach((r, idx) => {
+  if (!rptSel) return;
+  const week = parseInt(document.getElementById("weekInput")?.value || "1", 10);
+  const day = document.getElementById("daySelect")?.value || "Isnin";
+  const dateStr = document.getElementById("dateInput")?.value || computeDateForWeekDay(week, day);
+  const prevVal = rptSel.value;
+
+  rptSel.innerHTML = "";
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = `— Pilih RPT (Minggu ${week} • ${day} • ${dateStr}) —`;
+  rptSel.appendChild(placeholder);
+
+  const recommended = [];
+  const others = [];
+  RPT_BANK.forEach((r, idx) => {
+    const matchWeek = Array.isArray(r.weeks) && r.weeks.includes(week);
+    const matchDay = r.day === day;
+    if (matchWeek || matchDay) recommended.push({ r, idx, exact: matchWeek && matchDay });
+    else others.push({ r, idx });
+  });
+
+  if (recommended.length) {
+    const og1 = document.createElement("optgroup");
+    og1.label = `★ Cadangan Minggu ${week} / ${day} (${dateStr})`;
+    recommended.sort((a, b) => (b.exact ? 1 : 0) - (a.exact ? 1 : 0));
+    recommended.forEach(({ r, idx, exact }) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = (exact ? "★ " : "• ") + r.label;
+      og1.appendChild(opt);
+    });
+    rptSel.appendChild(og1);
+  }
+
+  if (others.length) {
+    const og2 = document.createElement("optgroup");
+    og2.label = "Semua Tajuk Bank RPT Jawi";
+    others.forEach(({ r, idx }) => {
       const opt = document.createElement("option");
       opt.value = idx;
       opt.textContent = r.label;
-      rptSel.appendChild(opt);
+      og2.appendChild(opt);
     });
+    rptSel.appendChild(og2);
   }
+
+  if (prevVal !== "" && Array.from(rptSel.options).some(o => o.value === prevVal)) {
+    rptSel.value = prevVal;
+  }
+}
+
+function initWeekAndRPT() {
+  populateWeekDropdown();
+  refreshRPTDropdownByWeekDay();
 }
 
 function syncTeacherDropdowns() {
@@ -3108,6 +3159,10 @@ function renderSlots(slots) {
   });
 }
 
+function isRecordSubmitted(rec) {
+  return !!(rec && (rec.status === "Dihantar" || rec.status === "Disemak"));
+}
+
 function autoFillSchedule(forceTemplate = false) {
   if (!isCoordMode && !isAdminMode && loggedInTeacherId) {
     document.getElementById("teacherSelect").value = loggedInTeacherId;
@@ -3121,6 +3176,7 @@ function autoFillSchedule(forceTemplate = false) {
 
   document.getElementById("dateInput").value = autoDate;
   updateHolidayNote(autoDate);
+  refreshRPTDropdownByWeekDay();
   document.getElementById("f_teacher").textContent = teacher.jawi;
   document.getElementById("f_week").textContent = week;
   document.getElementById("f_day").textContent = DAY_JAWI[day] || day;
@@ -3140,10 +3196,31 @@ function autoFillSchedule(forceTemplate = false) {
     if (savedRec.review_text) document.getElementById("f_review").innerHTML = savedRec.review_text;
     if (savedRec.reviewed_date) document.getElementById("f_review_date").textContent = savedRec.reviewed_date;
   } else {
-    const autoSlots = getTeacherDaySchedule(teacher, activeSess, day);
-    renderSlots(autoSlots);
-    document.getElementById("f_review").innerHTML = "<strong>اولسن:</strong><br><br><br>";
-    document.getElementById("f_review_date").textContent = "........................";
+    if (isCoordMode) {
+      document.getElementById("slotsBody").innerHTML = `
+        <tr>
+          <td colspan="4" style="text-align:center; padding:34px 16px; color:#92400e; background:#fef3c7; font-family:'Inter',sans-serif; direction:ltr;">
+            <strong>Belum Dihantar oleh Guru</strong><br>
+            <span style="font-size:0.86rem;">Pentadbir hanya boleh melihat kandungan e-RPH selepas guru menekan butang <strong>Simpan & Hantar</strong>.</span>
+          </td>
+        </tr>`;
+      document.getElementById("f_review").innerHTML = "<strong>اولسن:</strong><br><br><br>";
+      document.getElementById("f_review_date").textContent = "........................";
+    } else {
+      const autoSlots = getTeacherDaySchedule(teacher, activeSess, day);
+      renderSlots(autoSlots);
+      document.getElementById("f_review").innerHTML = "<strong>اولسن:</strong><br><br><br>";
+      document.getElementById("f_review_date").textContent = "........................";
+    }
+  }
+  if (isCoordMode && !isRecordSubmitted(savedRec)) {
+    document.getElementById("slotsBody").innerHTML = `
+      <tr>
+        <td colspan="4" style="text-align:center; padding:34px 16px; color:#92400e; background:#fef3c7; font-family:'Inter',sans-serif; direction:ltr;">
+          <strong>Belum Dihantar oleh Guru</strong><br>
+          <span style="font-size:0.86rem;">Pentadbir hanya boleh melihat kandungan e-RPH selepas guru menekan butang <strong>Simpan & Hantar</strong>.</span>
+        </td>
+      </tr>`;
   }
   if (isCoordMode) {
     setSlotEditable(false);
@@ -3161,11 +3238,27 @@ function autoFillSchedule(forceTemplate = false) {
 
 function applyRPT() {
   const idx = document.getElementById("rptSelect").value;
-  if (idx === "") return;
-  const r = RPT_BANK[parseInt(idx)];
+  if (idx === "") {
+    alert("Sila pilih tajuk RPT Jawi terlebih dahulu.");
+    return;
+  }
+  const r = RPT_BANK[parseInt(idx, 10)];
+  if (!r) return;
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const dateVal = document.getElementById("dateInput").value || computeDateForWeekDay(week, day);
+
+  // Pastikan tarikh, hari & minggu sentiasa tepat apabila RPT dimasukkan
+  document.getElementById("f_week").textContent = week;
+  document.getElementById("f_day").textContent = DAY_JAWI[day] || day;
+  document.getElementById("f_date").textContent = dateVal;
+
   const target = document.getElementById("rptSlotTarget")?.value || "0";
   const rows = Array.from(document.querySelectorAll("#slotsBody tr"));
-  if (!rows.length) return;
+  if (!rows.length) {
+    alert("Tiada slot jadual untuk diisi pada hari ini.");
+    return;
+  }
   const applyToRow = (row) => {
     const cells = row.querySelectorAll("td");
     if (cells.length >= 3) {
@@ -3391,6 +3484,15 @@ function exitCoordMode() {
 }
 
 function approveCurrentRPH() {
+  const tId = document.getElementById("teacherSelect").value;
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const key = getRPHKey(tId, week, day);
+  const rec = ONLINE_RECORDS[key] || (() => { try { return JSON.parse(localStorage.getItem("skss_rec_" + key)); } catch (e) { return null; } })();
+  if (!isRecordSubmitted(rec)) {
+    alert("Guru belum menekan butang Simpan & Hantar bagi e-RPH ini. Pentadbir hanya boleh menyemak e-RPH yang telah dihantar.");
+    return;
+  }
   const now = new Date().toLocaleDateString("ms-MY");
   document.getElementById("f_review_date").textContent = now;
   saveCurrentRPH("Disemak", now);
@@ -3435,7 +3537,7 @@ function openCoordOverview() {
       <td>${t.name}</td>
       <td>${pill}</td>
       <td style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-green" style="padding:4px 8px; font-size:0.76rem;" onclick="jumpToTeacherRPH('${t.id}')">Semak e-RPH</button>
+        ${isRecordSubmitted(rec) ? `<button class="btn-green" style="padding:4px 8px; font-size:0.76rem;" onclick="jumpToTeacherRPH('${t.id}')">Semak e-RPH</button>` : `<button class="btn-outline" style="padding:4px 8px; font-size:0.76rem; opacity:0.55; cursor:not-allowed;" disabled title="Menunggu guru tekan butang Simpan & Hantar">Belum Hantar</button>`}
         <a href="https://wa.me/?text=${waText}" target="_blank" style="text-decoration:none; background:#25d366; color:#fff; padding:4px 8px; border-radius:6px; font-size:0.76rem; font-weight:600;">Peringatan WA</a>
       </td>
     `;
@@ -3556,6 +3658,12 @@ function restoreLogos() {
 
 ["teacherSelect", "weekInput", "daySelect"].forEach(id => {
   document.getElementById(id).addEventListener("change", () => autoFillSchedule(false));
+});
+document.getElementById("dateInput").addEventListener("change", () => {
+  const dVal = document.getElementById("dateInput").value;
+  document.getElementById("f_date").textContent = dVal;
+  updateHolidayNote(dVal);
+  refreshRPTDropdownByWeekDay();
 });
 
 document.getElementById("teacherSelect").disabled = true;
@@ -3729,6 +3837,7 @@ function renderHistoryTable() {
   const allMap = getAllSavedRecordsMap();
   const list = Object.keys(allMap).map(k => ({ key: k, ...allMap[k] })).filter(r => {
     if (!isCoordMode && !isAdminMode && loggedInTeacherId && r.teacher_id !== loggedInTeacherId) return false;
+    if (isCoordMode && !isRecordSubmitted(r)) return false;
     if (st !== "ALL" && (r.status || "Dihantar") !== st) return false;
     if (!q) return true;
     const hay = `${r.teacher_name || ""} ${r.session || ""} minggu ${r.week || ""} ${r.day || ""} ${r.date || ""} ${r.status || ""}`.toLowerCase();
