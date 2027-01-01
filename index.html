@@ -131,6 +131,7 @@
   html { -webkit-text-size-adjust: 100%; }
   body { overflow-x: hidden; }
 
+  /* Scroll wrapper for A4 paper & tables on small screens */
   #printContainer {
     width: 100%;
     overflow-x: auto;
@@ -138,10 +139,12 @@
     padding: 0 10px 24px;
   }
 
+  /* Better touch targets on desktop & mobile */
   button, select, input {
     min-height: 40px;
   }
 
+  /* Tablet / Medium screens */
   @media (max-width: 1024px) {
     .controls, .coord-banner, .admin-panel {
       margin-left: 12px;
@@ -155,6 +158,7 @@
     }
   }
 
+  /* Mobile screens (iOS & Android) */
   @media (max-width: 768px) {
     .toolbar {
       padding: 12px 14px;
@@ -222,6 +226,7 @@
       text-align: center;
     }
 
+    /* Responsive A4 paper preview on phone */
     .paper {
       width: 100%;
       min-height: auto;
@@ -248,6 +253,7 @@
       font-size: 7.5pt;
     }
 
+    /* Allow smooth horizontal scroll for RPH tables inside phone */
     .paper table {
       min-width: 560px;
     }
@@ -275,6 +281,7 @@
     }
   }
 
+  /* Restore crisp A4 portrait layout when printing even from mobile */
   @media print {
     #printContainer {
       overflow: visible !important;
@@ -296,6 +303,7 @@
     .logo-box, .logo-img { width: 74px !important; height: 74px !important; max-width: 74px !important; max-height: 74px !important; }
     th, td { font-size: 10.5pt !important; }
   }
+
 
   /* === DASHBOARD LOGO STYLES === */
   .dash-brand {
@@ -344,6 +352,100 @@
       height: 48px;
     }
   }
+
+
+  /* === SIGNATURE PAD & PENTADBIR MODE === */
+  .sig-box-wrap {
+    margin: 6px auto 4px;
+    max-width: 240px;
+    text-align: center;
+  }
+  .sig-preview-img {
+    max-height: 58px;
+    max-width: 220px;
+    display: none;
+    margin: 0 auto 2px;
+    object-fit: contain;
+  }
+  .sig-canvas {
+    border: 1.5px dashed #64748b;
+    border-radius: 6px;
+    background: #fff;
+    width: 100%;
+    height: 150px;
+    touch-action: none;
+    cursor: crosshair;
+    display: block;
+  }
+  .sig-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  body.pentadbir-mode .rpt-bar,
+  body.pentadbir-mode .logo-controls,
+  body.pentadbir-mode #btnResetTemplate,
+  body.pentadbir-mode #btnEditTemplate,
+  body.pentadbir-mode #btnSaveTeacher,
+  body.pentadbir-mode #btnAdminToolbar {
+    display: none !important;
+  }
+
+
+  /* === SESSION SWITCHER (SESI PAGI / PETANG) & SCHEDULE TEMPLATE === */
+  .session-switcher {
+    display: none;
+    gap: 6px;
+    align-items: center;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+  }
+  .session-switcher.active { display: inline-flex; }
+  .session-btn {
+    padding: 6px 12px;
+    min-height: 34px;
+    border-radius: 6px;
+    border: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: transparent;
+    color: #334155;
+    transition: all 0.15s ease;
+  }
+  .session-btn.active {
+    background: #1e3a8a;
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(30,58,138,0.25);
+  }
+  .sched-row {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr 1fr 1.2fr auto;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .sched-row input, .sched-row select {
+    padding: 6px 8px;
+    font-size: 0.82rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    min-height: 36px;
+  }
+  @media (max-width: 768px) {
+    .sched-row {
+      grid-template-columns: 1fr 1fr;
+    }
+    .session-switcher {
+      width: 100%;
+      justify-content: center;
+    }
+    .session-btn { flex: 1; text-align: center; }
+  }
+
 </style>
 </head>
 <body>
@@ -363,19 +465,19 @@
     <input type="password" id="loginPin" placeholder="Masukkan kod akses..." inputmode="numeric">
     <div class="err-msg" id="loginErr">Kod akses tidak sah. Sila cuba semula.</div>
     <button class="btn-primary" style="width:100%; padding:10px; margin-bottom:10px;" onclick="attemptLogin()">Masuk ke Sistem e-RPH</button>
-    <button class="btn-green" style="width:100%; padding:8px; margin-bottom:8px;" onclick="openCoordModal()">Akses Khas Guru Penyelaras (Semak e-RPH)</button>
+    <button class="btn-green" style="width:100%; padding:8px; margin-bottom:8px;" onclick="openCoordModal()">Akses Khas Pentadbir (Semak e-RPH)</button>
     <button class="btn-outline" style="width:100%; padding:7px; font-size:0.78rem;" onclick="openAdminModal()">Akses Khas Admin (Urus Guru, Kod & Sheet)</button>
   </div>
 </div>
 
-<!-- MODAL PENYELARAS -->
+<!-- MODAL PENTADBIR -->
 <div class="modal-overlay no-print" id="coordLoginModal" style="display:none;">
   <div class="modal-card" style="border-top-color:var(--green);">
-    <h2>Akses Khas Guru Penyelaras</h2>
-    <p>Masukkan kod penyelaras untuk menyemak dan mengesahkan e-RPH semua guru secara atas talian.</p>
-    <label for="coordPinInput">Kod Akses Penyelaras</label>
-    <input type="password" id="coordPinInput" placeholder="Masukkan kod penyelaras..." inputmode="numeric">
-    <div class="err-msg" id="coordErr">Kod penyelaras tidak sah.</div>
+    <h2>Akses Khas Pentadbir</h2>
+    <p>Masukkan kod pentadbir untuk menyemak dan mengesahkan e-RPH semua guru secara atas talian.</p>
+    <label for="coordPinInput">Kod Akses Pentadbir</label>
+    <input type="password" id="coordPinInput" placeholder="Masukkan kod pentadbir..." inputmode="numeric">
+    <div class="err-msg" id="coordErr">Kod pentadbir tidak sah.</div>
     <div style="display:flex; gap:8px;">
       <button class="btn-green" style="flex:1;" onclick="verifyCoord()">Masuk Mod Semakan</button>
       <button class="btn-outline" onclick="document.getElementById('coordLoginModal').style.display='none'">Batal</button>
@@ -400,7 +502,7 @@
   </div>
 </div>
 
-<!-- MODAL STATUS SEMAKAN PENYELARAS -->
+<!-- MODAL STATUS SEMAKAN PENTADBIR -->
 <div class="modal-overlay no-print" id="coordOverviewModal" style="display:none;">
   <div class="modal-card" style="max-width:780px; border-top-color:var(--green);">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
@@ -423,14 +525,15 @@
   </div>
 </div>
 
-<!-- BANNER PENYELARAS -->
+<!-- BANNER PENTADBIR -->
 <div class="coord-banner no-print" id="coordBanner">
   <div>
-    <h4>Mod Semakan Guru Penyelaras (Aktif)</h4>
+    <h4>Mod Semakan Pentadbir (Aktif)</h4>
     <p>Pilih guru untuk menyemak e-RPH, memberi ulasan, dan mengesahkan semakan terus ke Google Sheet.</p>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
     <span class="sync-pill" id="coordStatusText">Status: Belum Disemak</span>
+    <button class="btn-primary" onclick="openSignatureModal()">Tandatangan Digital</button>
     <button class="btn-gold" onclick="approveCurrentRPH()">Sahkan & Simpan Semakan</button>
     <button class="btn-outline" style="color:#065f46;" onclick="openCoordOverview()">Dashboard & Status</button>
     <button class="btn-outline" onclick="exitCoordMode()">Keluar</button>
@@ -470,8 +573,12 @@
       <button class="btn-gold" onclick="updateAdminPin()">Tukar Kod Admin</button>
     </div>
     <div style="display:flex; gap:6px; align-items:center;">
-      <input type="text" id="newCoordPin" placeholder="Kod penyelaras baharu" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:170px;">
-      <button class="btn-green" onclick="updateCoordPin()">Tukar Kod Penyelaras</button>
+      <input type="text" id="newCoordPin" placeholder="Kod pentadbir baharu" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:170px;">
+      <button class="btn-green" onclick="updateCoordPin()">Tukar Kod Pentadbir</button>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="number" id="adminSessionYearInput" min="2024" max="2040" placeholder="Tahun sesi (cth: 2028)" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:170px;">
+      <button class="btn-primary" onclick="updateSessionYearFromAdmin()">Tukar Sesi Tahun</button>
     </div>
   </div>
   <div style="overflow-x:auto;">
@@ -479,6 +586,82 @@
       <thead><tr><th>#</th><th>Nama Guru</th><th>Jawi</th><th>Kod Akses</th><th>Tindakan</th></tr></thead>
       <tbody id="adminTeacherTable"></tbody>
     </table>
+  </div>
+</div>
+
+
+<!-- MODAL TANDATANGAN PENTADBIR -->
+<div class="modal-overlay no-print" id="sigModal" style="display:none;">
+  <div class="modal-card" style="max-width:480px; border-top-color:var(--primary);">
+    <h2>Tandatangan Digital Pentadbir</h2>
+    <p>Lukis tandatangan menggunakan jari/tetikus atau muat naik gambar tandatangan. Ia akan dimasukkan terus ke dalam kotak semakan e-RPH bersama tarikh automatik.</p>
+    <canvas id="sigCanvas" class="sig-canvas"></canvas>
+    <div class="sig-actions">
+      <button class="btn-outline" type="button" onclick="clearSigCanvas()">Padam Lakaran</button>
+      <button class="btn-outline" type="button" style="color:#dc2626; border-color:#fca5a5;" onclick="deleteSignatureFromRPH()">Padam dari e-RPH</button>
+      <label class="btn-outline" style="display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; font-size:0.83rem; font-weight:600; padding:8px 12px;">
+        Muat Naik Imej
+        <input type="file" accept="image/*" style="display:none;" onchange="uploadSigImage(this)">
+      </label>
+      <button class="btn-green" type="button" style="flex:1;" onclick="applySignatureToRPH()">Simpan / Kemaskini Tandatangan</button>
+      <button class="btn-outline" type="button" onclick="document.getElementById('sigModal').style.display='none'">Tutup</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL URUS / SUNTING TEMPLAT JADUAL GURU -->
+<div class="modal-overlay no-print" id="schedTemplateModal" style="display:none;">
+  <div class="modal-card" style="max-width:780px; border-top-color:var(--primary); max-height:90vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <h2 style="margin:0;">Urus Templat Jadual Guru</h2>
+      <button class="btn-outline" type="button" onclick="document.getElementById('schedTemplateModal').style.display='none'">Tutup</button>
+    </div>
+    <p id="schedModalSubtitle" style="margin-bottom:10px;">Kemaskini slot waktu mengajar. Perubahan akan disimpan dan sistem akan menyusun e-RPH secara automatik mengikut jadual ini.</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <select id="schedModalSession" style="width:auto; min-width:160px; margin:0;" onchange="renderScheduleEditor()">
+        <option value="Sesi Pagi">Sesi Pagi</option>
+        <option value="Sesi Petang">Sesi Petang</option>
+      </select>
+      <select id="schedModalDay" style="width:auto; min-width:150px; margin:0;" onchange="renderScheduleEditor()">
+        <option value="Isnin">Isnin</option>
+        <option value="Selasa">Selasa</option>
+        <option value="Khamis">Khamis</option>
+      </select>
+      <button class="btn-outline" type="button" onclick="addScheduleEditorRow()">+ Tambah Slot</button>
+    </div>
+    <div id="schedEditorRows"></div>
+    <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+      <button class="btn-green" type="button" style="flex:1;" onclick="saveScheduleEditor()">Simpan Templat & Auto-Susun e-RPH</button>
+      <button class="btn-outline" type="button" onclick="document.getElementById('schedTemplateModal').style.display='none'">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REKOD / SEJARAH SIMPANAN E-RPH -->
+<div class="modal-overlay no-print" id="historyModal" style="display:none;">
+  <div class="modal-card" style="max-width:860px; border-top-color:var(--gold); max-height:90vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+      <h2 style="margin:0;">Rekod & Sejarah Simpanan e-RPH</h2>
+      <button class="btn-outline" type="button" onclick="document.getElementById('historyModal').style.display='none'">Tutup</button>
+    </div>
+    <p style="margin-bottom:10px;">Semua data e-RPH yang telah disimpan boleh dilihat semula, dibuka untuk edit, atau dipadam.</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <input type="text" id="historySearch" placeholder="Cari nama guru / minggu / hari / tarikh..." style="flex:1; min-width:200px; margin:0;" oninput="renderHistoryTable()">
+      <select id="historyFilterStatus" style="width:auto; min-width:150px; margin:0;" onchange="renderHistoryTable()">
+        <option value="ALL">Semua Status</option>
+        <option value="Dihantar">Dihantar</option>
+        <option value="Disemak">Disemak</option>
+      </select>
+    </div>
+    <div style="overflow:auto; flex:1; border:1px solid #e2e8f0; border-radius:8px;">
+      <table class="admin-table" style="margin:0;">
+        <thead>
+          <tr><th>#</th><th>Guru</th><th>Sesi</th><th>Minggu</th><th>Hari</th><th>Tarikh</th><th>Status</th><th>Tindakan</th></tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -490,15 +673,15 @@
       <img src="logo_kafa_jakim.jpeg" alt="Logo KAFA JAKIM" class="dash-logo-img logo-jakim-sync" onerror="this.style.display='none'">
     </div>
     <div>
-      <h1>Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi 2027)</h1>
+      <h1>Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi <span class="sesi-tahun-sync">2027</span>)</h1>
       <p>Edisi Atas Talian • Bersepadu Google Sheet ERPH ONLINE MASTER SOI 2027</p>
     </div>
   </div>
   <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
     <span class="sync-pill" id="syncStatus">Mod Luar Talian / Local</span>
     <span class="user-badge" id="userBadge">Belum Log Masuk</span>
-    <button class="btn-green" onclick="openCoordModal()">Penyelaras</button>
-    <button class="btn-gold" onclick="openAdminModal()">Admin</button>
+    <button class="btn-green" onclick="openCoordModal()">Pentadbir</button>
+    <button class="btn-gold" id="btnAdminToolbar" onclick="openAdminModal()">Admin</button>
     <button class="btn-outline" onclick="logoutUser()">Tukar Guru</button>
   </div>
 </div>
@@ -510,7 +693,17 @@
     <select id="teacherSelect"></select>
   </div>
   <div>
-    <label for="weekInput">Minggu Persekolahan (1–42)</label>
+    <label for="sessionYearSelect">Sesi Tahun</label>
+    <select id="sessionYearSelect" onchange="changeSessionYear(this.value)">
+      <option value="2026">2026</option>
+      <option value="2027" selected>2027</option>
+      <option value="2028">2028</option>
+      <option value="2029">2029</option>
+      <option value="2030">2030</option>
+    </select>
+  </div>
+  <div>
+    <label for="weekInput">Minggu Persekolahan (Takwim KPM 1–44)</label>
     <select id="weekInput"></select>
   </div>
   <div>
@@ -521,9 +714,17 @@
       <option value="Khamis">Khamis (خميس) — Kotak Semakan</option>
     </select>
   </div>
+  <div id="sessionWrap" style="display:none;">
+    <label>Sesi Mengajar (Guru 2 Sesi)</label>
+    <div class="session-switcher active" id="sessionSwitcher">
+      <button type="button" class="session-btn active" id="btnSesiPagi" onclick="switchSession('Sesi Pagi')">Sesi Pagi</button>
+      <button type="button" class="session-btn" id="btnSesiPetang" onclick="switchSession('Sesi Petang')">Sesi Petang</button>
+    </div>
+  </div>
   <div>
-    <label for="dateInput">Tarikh (Auto-Kira 2027)</label>
+    <label for="dateInput">Tarikh (Auto-Kira Takwim KPM <span class="sesi-tahun-sync">2027</span>)</label>
     <input type="date" id="dateInput">
+    <div id="holidayNote" style="display:none; margin-top:4px; font-size:0.74rem; color:#991b1b; background:#fee2e2; border:1px solid #fca5a5; padding:3px 6px; border-radius:4px; font-weight:600;"></div>
   </div>
 
   <!-- BANK RPT & REFLEKSI PANTAS -->
@@ -532,7 +733,14 @@
     <select id="rptSelect" style="width:auto; min-width:220px;">
       <option value="">— Pilih Tajuk RPT (Auto-Isi Slot 1) —</option>
     </select>
-    <button class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="applyRPT()">Masukkan ke Slot 1</button>
+    <select id="rptSlotTarget" style="width:auto; min-width:110px;">
+      <option value="0">Slot 1</option>
+      <option value="1">Slot 2</option>
+      <option value="2">Slot 3</option>
+      <option value="3">Slot 4</option>
+      <option value="ALL">Semua Slot</option>
+    </select>
+    <button class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="applyRPT()">Masukkan ke Slot</button>
     <span style="margin-left:auto; font-size:0.78rem; font-weight:600; color:#1e3a8a;">Refleksi Pantas:</span>
     <select id="quickRefSelect" style="width:auto;">
       <option value="___ / ___ موريد منچاڤاي اوبجيكتيف ڤمبلاجرن.">Mencapai objektif</option>
@@ -542,17 +750,15 @@
     <button class="btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="applyQuickRef()">Isi Refleksi</button>
   </div>
 
-  <div class="logo-controls">
-    <strong>Logo Rasmi:</strong>
-    <label style="margin:0;">Logo SK Sungai Soi (Kiri): <input type="file" accept="image/*" onchange="loadLogo(this,'logoSKSS','skss_logo_b64')" style="width:auto;"></label>
-    <label style="margin:0;">Logo KAFA JAKIM (Kanan): <input type="file" accept="image/*" onchange="loadLogo(this,'logoJAKIM','jakim_logo_b64')" style="width:auto;"></label>
-  </div>
+
 
   <div class="btn-bar">
-    <button class="btn-primary" onclick="autoFillSchedule(true)">Set Semula Templat Jadual</button>
-    <button class="btn-gold" onclick="saveCurrentRPH()">Simpan & Hantar (Online/Local)</button>
+    <button class="btn-primary" id="btnResetTemplate" onclick="autoFillSchedule(true)">Jana Auto & Susun e-RPH</button>
+    <button class="btn-outline" id="btnEditTemplate" onclick="openScheduleTemplateModal()">Urus / Sunting Templat Jadual</button>
+    <button class="btn-gold" id="btnSaveTeacher" onclick="saveCurrentRPH()">Simpan & Hantar (Online/Local)</button>
     <button class="btn-dark" onclick="window.print()">Cetak Hari Ini (A4)</button>
     <button class="btn-green" onclick="printFullWeek()">Cetak 1 Minggu Sekaligus (Isnin–Khamis)</button>
+    <button class="btn-outline" onclick="openHistoryModal()">Lihat Rekod Tersimpan</button>
     <button class="btn-outline" onclick="exportJSON()">Eksport JSON</button>
   </div>
 </div>
@@ -563,53 +769,58 @@
     <div class="rph-header-wrap">
       <div class="logo-box"><img id="logoSKSS" src="logo_kafa_sk_soi.png" class="logo-img" onerror="this.style.display='none'"></div>
       <div class="rph-header-center">
-        <h2>سكوله كبڠساءن سوڠاي سوي، كوانتن، ڤهڠ</h2>
-        <div class="sub">SEKOLAH KEBANGSAAN SUNGAI SOI — 26060 KUANTAN, PAHANG DARUL MAKMUR</div>
-        <div class="sub jawi" style="font-size:12pt;">ريكود ڤڠاجرن هارين (RPH) كافا — سيسي 2027</div>
+        <h2>كافا سكوله كبڠساءن سوڠاي سوي، كوانتن، ڤهڠ</h2>
+        <div class="sub">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI — 26060 KUANTAN, PAHANG DARUL MAKMUR</div>
+        <div class="sub jawi" style="font-size:12pt;">ريكود ڤڠاجرن هارين (RPH) كافا — سيسي <span class="sesi-tahun-sync">2027</span></div>
       </div>
       <div class="logo-box"><img id="logoJAKIM" src="logo_kafa_jakim.jpeg" class="logo-img" onerror="this.style.display='none'"></div>
     </div>
 
-    <div class="table-scroll">
-      <table class="info-table jawi">
-        <tr>
-          <td class="lbl">نام ڬورو</td>
-          <td style="width:38%;" contenteditable="true" id="f_teacher"></td>
-          <td class="lbl">ميڠڬو</td>
-          <td style="width:18%;" contenteditable="true" id="f_week"></td>
-        </tr>
-        <tr>
-          <td class="lbl">هاري</td>
-          <td contenteditable="true" id="f_day"></td>
-          <td class="lbl">تاريخ</td>
-          <td contenteditable="true" id="f_date"></td>
-        </tr>
-      </table>
+    <div class="table-scroll"><table class="info-table jawi">
+      <tr>
+        <td class="lbl">نام ڬورو</td>
+        <td style="width:38%;" contenteditable="true" id="f_teacher"></td>
+        <td class="lbl">ميڠڬو</td>
+        <td style="width:18%;" contenteditable="true" id="f_week"></td>
+      </tr>
+      <tr>
+        <td class="lbl">هاري</td>
+        <td contenteditable="true" id="f_day"></td>
+        <td class="lbl">تاريخ</td>
+        <td contenteditable="true" id="f_date"></td>
+      </tr>
+    </table>
 
-      <table class="jawi">
-        <thead>
-          <tr>
-            <th style="width:18%;">ماس / كلس</th>
-            <th style="width:22%;">مات ڤلاجرن / تاجوق</th>
-            <th style="width:42%;">ستندرد ڤمبلاجرن / اوبجيكتيف / اكتيويتي</th>
-            <th style="width:18%;">ريفليكسي / چاتتن</th>
-          </tr>
-        </thead>
-        <tbody id="slotsBody"></tbody>
-      </table>
-    </div>
+    <table class="jawi">
+      <thead>
+        <tr>
+          <th style="width:18%;">ماس / كلس</th>
+          <th style="width:22%;">مات ڤلاجرن / تاجوق</th>
+          <th style="width:42%;">ستندرد ڤمبلاجرن / اوبجيكتيف / اكتيويتي</th>
+          <th style="width:18%;">ريفليكسي / چاتتن</th>
+        </tr>
+      </thead>
+      <tbody id="slotsBody"></tbody>
+    </table>
 
-    <div class="review-box" id="reviewBox" style="display:none;">
+    </div><div class="review-box" id="reviewBox" style="display:none;">
       <table class="jawi">
         <thead><tr><th colspan="2">اولسن / سيمقن ڤينتدبير (ميڠڬوان — هاري خميس)</th></tr></thead>
         <tbody>
           <tr>
             <td style="width:58%; height:90px;" contenteditable="true" id="f_review"><strong>اولسن:</strong><br><br><br></td>
             <td style="width:42%; text-align:center; vertical-align:bottom;">
-              ...............................................<br>
-              (عبد الله ڤاني بن عبد اللطيف)<br>
-              ڬورو بسر / كتوا ڬورو<br>
-              تاريخ: <span id="f_review_date">........................</span>
+              <div class="sig-box-wrap">
+                <img id="f_sig_img" class="sig-preview-img" alt="Tandatangan Pentadbir">
+                <div class="no-print" id="sigQuickActions" style="margin:4px 0; display:none; justify-content:center; gap:6px;">
+                  <button type="button" class="btn-outline" style="padding:2px 8px; min-height:26px; font-size:0.72rem;" onclick="openSignatureModal()">Edit</button>
+                  <button type="button" class="btn-outline" style="padding:2px 8px; min-height:26px; font-size:0.72rem; color:#dc2626; border-color:#fca5a5;" onclick="deleteSignatureFromRPH()">Padam</button>
+                </div>
+                <div style="border-bottom:1px dotted #000; width:190px; margin:0 auto 4px;"></div>
+              </div>
+              <span contenteditable="true" id="f_reviewer_name" onblur="saveReviewerProfile()" title="Klik untuk edit nama pentadbir" style="display:inline-block; min-width:120px;">(عبد الله ڤاني بن عبد اللطيف)</span><br>
+              <span contenteditable="true" id="f_reviewer_title" onblur="saveReviewerProfile()" title="Klik untuk edit jawatan pentadbir" style="display:inline-block; min-width:120px;">ڬورو بسر / كتوا ڬورو</span><br>
+              تاريخ: <span contenteditable="true" id="f_review_date">........................</span>
             </td>
           </tr>
         </tbody>
@@ -626,96 +837,1850 @@ const SHEET_ID = "18a3Fd9cOKmA9RrAOEmKfSxxW9R0gypw5AP0IA1rFpnw";
 const DEFAULT_ADMIN_PIN = "9999";
 const DEFAULT_COORD_PIN = "8888";
 let isCoordMode = false;
+let isAdminMode = false;
+let loggedInTeacherId = null;
 let ONLINE_RECORDS = {};
 
 const TEACHERS = [
   {
-    id: "asmaa", pin: "5398", name: "Asmaa binti Shafie", jawi: "أسماء بنت شافعي", session: "Sesi Pagi",
-    schedule: {
-      Isnin: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "2 شافعي", subj: "القرآن (تسميع)", topic: "تسميع باچاءن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "القرآن، كاد حروف" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "2 شافعي", subj: "عقيدة", topic: "تاجوق عقيدة تاهون 2", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "2 شافعي", subj: "عبادة", topic: "تاجوق عبادة تاهون 2", obj: "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
-      ],
-      Selasa: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "2 شافعي", subj: "القرآن (كفهمن)", topic: "كفهمن ايات القرآن", obj: "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.", act: "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "2 شافعي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.", act: "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن", bbm: "بوكو تيكس، لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "1 حنفي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن 3 ادب دڠن بتول.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "بوكو تيكس" }
-      ],
-      Khamis: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "2 شافعي", subj: "القرآن (حفظن)", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر.", act: "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع", bbm: "مصحف، اوديو" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "1 شافعي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڠعملكن ادب هارين.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "2 حنفي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن دان مڠعملكن ادب دڠن بتول.", act: "1. ڤربينچڠن\n2. لاتيه توبي\n3. كويز", bbm: "بوكو تيكس، كاد ڬمبر" }
-      ]
+    "id": "asmaa",
+    "pin": "5398",
+    "name": "Asmaa binti Shafie",
+    "jawi": "أسماء بنت شافعي",
+    "session": "Sesi Pagi / Petang",
+    "schedule": {
+      "Sesi Pagi": {
+        "Isnin": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "عملي PCHI",
+            "topic": "عملي PCHI",
+            "obj": "موريد داڤت ملاكوكن اكتيويتي PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "بوكو ڤندوان PCHI"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ]
+      },
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ]
+      }
     }
   },
-  { id: "ain", pin: "0286", name: "Ain Nadhirah binti Rosdi", jawi: "عين نديره بنت رشدي", session: "Sesi Petang", schedule: {} },
   {
-    id: "idayu", pin: "5812", name: "Nor Idayu binti Musa", jawi: "نور إيدايو بنت موسى", session: "Sesi Pagi / Petang",
-    schedule: {
-      Isnin: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "1 حنفي", subj: "القرآن (تسميع)", topic: "تسميع باچاءن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "القرآن، كاد حروف" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "1 حنفي", subj: "عقيدة", topic: "تاجوق عقيدة تاهون 1", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "1 حنفي", subj: "عبادة", topic: "تاجوق عبادة تاهون 1", obj: "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
-      ],
-      Selasa: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "1 حنفي", subj: "القرآن (كفهمن)", topic: "كفهمن ايات القرآن", obj: "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.", act: "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "1 شافعي", subj: "بهاس عرب", topic: "تاجوق بهاس عرب تاهون 1", obj: "موريد داڤت مڽبوت دان مڠنل ڤركاتاءن بهاس عرب دڠن بتول.", act: "1. ديالوك ريڠكس\n2. لاتيه توبي\n3. سوءال جواب", bbm: "كاد ايمبسن، بوكو تيكس" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "2 حنفي", subj: "بهاس عرب", topic: "تاجوق بهاس عرب تاهون 2", obj: "موريد داڤت ممباچ دان ممهمي ڤركاتاءن بهاس عرب.", act: "1. ڤنرڠن ڬورو\n2. لاتيه توبي برڤاسڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" }
-      ],
-      Khamis: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "1 حنفي", subj: "القرآن (حفظن)", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر.", act: "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع", bbm: "مصحف، اوديو" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "2 شافعي", subj: "بهاس عرب", topic: "تاجوق بهاس عرب تاهون 2", obj: "موريد داڤت مڽبوت دان منوليس ڤركاتاءن بهاس عرب.", act: "1. باچاءن براولڠ\n2. ڤرمينن بهاس\n3. لاتيهن", bbm: "كاد ايمبسن، بوكو اكتيويتي" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "1 حنفي", subj: "بهاس عرب", topic: "تاجوق بهاس عرب تاهون 1", obj: "موريد داڤت مڠنل دان مڽبوت ڤركاتاءن بهاس عرب دڠن بتول.", act: "1. ديالوك ريڠكس\n2. لاتيه توبي\n3. كويز", bbm: "بوكو تيكس، كاد ڬمبر" }
-      ]
+    "id": "ain",
+    "pin": "0286",
+    "name": "Ain Nadhirah binti Rosdi",
+    "jawi": "عين نديره بنت رشدي",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ]
+      }
     }
   },
   {
-    id: "haliah", pin: "0284", name: "Haliah Umirah binti Hamiludin", jawi: "حالية أميرة بنت حميل الدين", session: "Sesi Pagi / Petang",
-    schedule: {
-      Isnin: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "2 حنفي", subj: "القرآن (تسميع)", topic: "تسميع باچاءن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "القرآن، كاد حروف" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "2 حنفي", subj: "عقيدة", topic: "تاجوق عقيدة تاهون 2", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "2 حنفي", subj: "عبادة", topic: "تاجوق عبادة تاهون 2", obj: "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
-      ],
-      Selasa: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "2 حنفي", subj: "القرآن (كفهمن)", topic: "كفهمن ايات القرآن", obj: "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.", act: "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "1 حنفي", subj: "جاوي", topic: "تاجوق جاوي تاهون 1", obj: "موريد داڤت مڠيجا دان ممباچ ڤركاتاءن جاوي دڠن بتول.", act: "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن", bbm: "بوكو تيكس، لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "2 شافعي", subj: "جاوي", topic: "تاجوق جاوي تاهون 2", obj: "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي.", act: "1. ڤنرڠن ڬورو\n2. لاتيه توبي مڠيجا\n3. لاتيهن", bbm: "بوكو تيكس، بوكو اكتيويتي" }
-      ],
-      Khamis: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "2 حنفي", subj: "القرآن (حفظن)", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر.", act: "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع", bbm: "مصحف، اوديو" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "2 حنفي", subj: "جاوي دان خط", topic: "لاتيهن جاوي دان خط تاهون 2", obj: "موريد داڤت منوليس جاوي دان خط دڠن كمس دان بتول.", act: "1. تونجوق چارا ڬورو\n2. لاتيهن منوليس خط\n3. سيمقن", bbm: "بوكو اكتيويتي، كرتس خط" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "1 شافعي", subj: "جاوي", topic: "تاجوق جاوي تاهون 1", obj: "موريد داڤت مڠيجا دان منوليس ڤركاتاءن جاوي دڠن بتول.", act: "1. ڤنرڠن ڬورو\n2. لاتيه توبي\n3. كويز", bbm: "لمبارن كرجا، كاد حروف" }
-      ]
+    "id": "idayu",
+    "pin": "5812",
+    "name": "Nor Idayu binti Musa",
+    "jawi": "نور إيدايو بنت موسى",
+    "session": "Sesi Pagi / Petang",
+    "schedule": {
+      "Sesi Pagi": {
+        "Isnin": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "عملي PCHI",
+            "topic": "عملي PCHI",
+            "obj": "موريد داڤت ملاكوكن اكتيويتي PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "بوكو ڤندوان PCHI"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ]
+      },
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "القرآن (تدارس / تسميع)",
+            "topic": "تدارس دان تسميع القرآن",
+            "obj": "موريد داڤت ممباچ دان منتدارس ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. تدارس بركومڤولن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ]
+      }
     }
   },
-  { id: "rohaizan", pin: "5204", name: "Rohaizan binti Zainuddin", jawi: "روهايزن بنت زين الدين", session: "Sesi Petang", schedule: {} },
-  { id: "jiha", pin: "5590", name: "Nurul Najihah binti Mt Azizi", jawi: "نور ال نجيحة بنت مت عزيزي", session: "Sesi Petang", schedule: {} },
-  { id: "mira", pin: "5956", name: "Mazzaitul 'Amirah binti Mohd Nazri", jawi: "مزيتول أميرة بنت محمد نظري", session: "Sesi Petang", schedule: {} },
-  { id: "ida", pin: "5278", name: "Norida binti Ismail", jawi: "نوريدا بنت إسماعيل", session: "Sesi Petang", schedule: {} },
   {
-    id: "farah", pin: "5510", name: "Farah Wahidah binti Abdul Razak", jawi: "فرح وحيدة بنت عبد الرزاق", session: "Sesi Pagi / Petang",
-    schedule: {
-      Isnin: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "1 شافعي", subj: "القرآن (تسميع)", topic: "تسميع باچاءن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "القرآن، كاد حروف" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "1 شافعي", subj: "عقيدة", topic: "تاجوق عقيدة تاهون 1", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "1 شافعي", subj: "عبادة", topic: "تاجوق عبادة تاهون 1", obj: "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
-      ],
-      Selasa: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "1 شافعي", subj: "القرآن (كفهمن)", topic: "كفهمن ايات القرآن", obj: "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.", act: "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "2 حنفي", subj: "سيرة", topic: "تاجوق سيرة تاهون 2", obj: "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.", act: "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، كاد ڬمبر" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "1 شافعي", subj: "سيرة", topic: "تاجوق سيرة تاهون 1", obj: "موريد داڤت مڠنل دان مڽاتكن كيسه سيرة.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "بوكو تيكس" }
-      ],
-      Khamis: [
-        { time: "8.00 - 9.00 ڤاڬي", cls: "1 شافعي", subj: "القرآن (حفظن)", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر.", act: "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع", bbm: "مصحف، اوديو" },
-        { time: "10.00 - 10.30 ڤاڬي", cls: "1 حنفي", subj: "سيرة", topic: "تاجوق سيرة تاهون 1", obj: "موريد داڤت مڠنل دان مڽاتكن كيسه سيرة.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "لمبارن كرجا" },
-        { time: "10.30 - 11.00 ڤاڬي", cls: "2 شافعي", subj: "سيرة", topic: "تاجوق سيرة تاهون 2", obj: "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.", act: "1. ڤربينچڠن\n2. لاتيه توبي\n3. كويز", bbm: "بوكو تيكس، كاد ڬمبر" }
-      ]
+    "id": "haliah",
+    "pin": "0284",
+    "name": "Haliah Umirah binti Hamiludin",
+    "jawi": "حالية أميرة بنت حميل الدين",
+    "session": "Sesi Pagi / Petang",
+    "schedule": {
+      "Sesi Pagi": {
+        "Isnin": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "عملي PCHI",
+            "topic": "عملي PCHI",
+            "obj": "موريد داڤت ملاكوكن اكتيويتي PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "بوكو ڤندوان PCHI"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "جاوي دان خط",
+            "topic": "جاوي دان خط",
+            "obj": "موريد داڤت منوليس جاوي دان خط دڠن كماس دان بتول.",
+            "act": "1. ڤنرڠن ڬورو\n2. لاتيهن منوليس خط\n3. سيمقن",
+            "bbm": "بوكو خط، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ]
+      },
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "القرآن (تدارس / تسميع)",
+            "topic": "تدارس دان تسميع القرآن",
+            "obj": "موريد داڤت ممباچ دان منتدارس ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. تدارس بركومڤولن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "جاوي دان خط",
+            "topic": "جاوي دان خط",
+            "obj": "موريد داڤت منوليس جاوي دان خط دڠن كماس دان بتول.",
+            "act": "1. ڤنرڠن ڬورو\n2. لاتيهن منوليس خط\n3. سيمقن",
+            "bbm": "بوكو خط، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "جاوي دان خط",
+            "topic": "جاوي دان خط",
+            "obj": "موريد داڤت منوليس جاوي دان خط دڠن كماس دان بتول.",
+            "act": "1. ڤنرڠن ڬورو\n2. لاتيهن منوليس خط\n3. سيمقن",
+            "bbm": "بوكو خط، لمبارن كرجا"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "جاوي دان خط",
+            "topic": "جاوي دان خط",
+            "obj": "موريد داڤت منوليس جاوي دان خط دڠن كماس دان بتول.",
+            "act": "1. ڤنرڠن ڬورو\n2. لاتيهن منوليس خط\n3. سيمقن",
+            "bbm": "بوكو خط، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "جاوي دان خط",
+            "topic": "جاوي دان خط",
+            "obj": "موريد داڤت منوليس جاوي دان خط دڠن كماس دان بتول.",
+            "act": "1. ڤنرڠن ڬورو\n2. لاتيهن منوليس خط\n3. سيمقن",
+            "bbm": "بوكو خط، لمبارن كرجا"
+          }
+        ]
+      }
     }
   },
-  { id: "aqilah", pin: "0628", name: "Nur Ain Aqila binti Mohd Jizat", jawi: "نور عين عقيلة بنت محمد جيزت", session: "Sesi Petang", schedule: {} },
-  { id: "husna", pin: "5420", name: "Nurulhusna Farhana binti Mohd Amzan", jawi: "نورالحسنى فرحان بنت محمد أمزان", session: "Sesi Petang", schedule: {} }
+  {
+    "id": "rohaizan",
+    "pin": "5204",
+    "name": "Rohaizan binti Zainuddin",
+    "jawi": "روهايزن بنت زين الدين",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "القرآن (تدارس / تسميع)",
+            "topic": "تدارس دان تسميع القرآن",
+            "obj": "موريد داڤت ممباچ دان منتدارس ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. تدارس بركومڤولن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "jiha",
+    "pin": "5590",
+    "name": "Nurul Najihah binti Mt Azizi",
+    "jawi": "نور ال نجيحة بنت مت عزيزي",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "القرآن (تدارس / تسميع)",
+            "topic": "تدارس دان تسميع القرآن",
+            "obj": "موريد داڤت ممباچ دان منتدارس ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. تدارس بركومڤولن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "ادب دان اخلاق",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب دان اخلاق موليا.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 حنبلي",
+            "subj": "ادب دان اخلاق",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب دان اخلاق موليا.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "عملي صلاة / PCHI",
+            "topic": "عملي صلاة دان PCHI",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن، باچاءن صلاة دان PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "5 مالكي",
+            "subj": "القرآن (تلاوة / حفظن)",
+            "topic": "تلاوة دان حفظن القرآن",
+            "obj": "موريد داڤت ممباچ دان مڠحفظ ايات دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "5 حنفي",
+            "subj": "ادب دان اخلاق",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب دان اخلاق موليا.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "5 شافعي",
+            "subj": "ادب دان اخلاق",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب دان اخلاق موليا.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "mira",
+    "pin": "5956",
+    "name": "Mazzaitul 'Amirah binti Mohd Nazri",
+    "jawi": "مزيتول أميرة بنت محمد نظري",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "بهاس عرب",
+            "topic": "كوسا كات بهاس عرب",
+            "obj": "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.",
+            "act": "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "كاد ايمبسن، بوكو تيكس"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ida",
+    "pin": "5278",
+    "name": "Norida binti Ismail",
+    "jawi": "نوريدا بنت إسماعيل",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "farah",
+    "pin": "5510",
+    "name": "Farah Wahidah binti Abdul Razak",
+    "jawi": "فرح وحيدة بنت عبد الرزاق",
+    "session": "Sesi Pagi / Petang",
+    "schedule": {
+      "Sesi Pagi": {
+        "Isnin": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "عملي PCHI",
+            "topic": "عملي PCHI",
+            "obj": "موريد داڤت ملاكوكن اكتيويتي PCHI دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "بوكو ڤندوان PCHI"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "2 حنفي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "8.00 - 9.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "9.30 - 10.00 ڤاڬي",
+            "cls": "1 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "10.00 - 10.30 ڤاڬي",
+            "cls": "1 حنفي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "10.30 - 11.00 ڤاڬي",
+            "cls": "2 شافعي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ]
+      },
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "القرآن (تسميع)",
+            "topic": "تسميع باچاءن القرآن",
+            "obj": "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين",
+            "bbm": "القرآن، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "القرآن (كفهمن)",
+            "topic": "كفهمن ايات القرآن",
+            "obj": "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.",
+            "act": "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب",
+            "bbm": "مصحف، بوكو تيكس"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 حنفي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "عملي صلاة",
+            "topic": "عملي صلاة",
+            "obj": "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.",
+            "act": "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "3 شافعي",
+            "subj": "القرآن (حفظن)",
+            "topic": "حفظن سورة ڤنديك",
+            "obj": "موريد داڤت مڠحفظ ايات دڠن لنچر.",
+            "act": "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع",
+            "bbm": "مصحف، اوديو"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "عقيدة",
+            "topic": "تاجوق عقيدة",
+            "obj": "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.",
+            "act": "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "3 حنبلي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "aqilah",
+    "pin": "0628",
+    "name": "Nur Ain Aqila binti Mohd Jizat",
+    "jawi": "نور عين عقيلة بنت محمد جيزت",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "عبادة",
+            "topic": "تاجوق عبادة",
+            "obj": "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.",
+            "act": "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب",
+            "bbm": "بوكو تيكس، بوكو اكتيويتي"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "husna",
+    "pin": "5420",
+    "name": "Nurulhusna Farhana binti Mohd Amzan",
+    "jawi": "نورالحسنى فرحان بنت محمد أمزان",
+    "session": "Sesi Petang",
+    "schedule": {
+      "Sesi Petang": {
+        "Isnin": [
+          {
+            "time": "2.00 - 2.30 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.30 - 3.30 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "جاوي",
+            "topic": "سوكو كات دان ايجاءن جاوي",
+            "obj": "موريد داڤت ممباچ دان منوليس ڤركاتاءن جاوي دڠن بتول.",
+            "act": "1. ڤنرڠن د ڤاڤن ڤوتيه\n2. لاتيهن منوليس\n3. سيمقن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "4.00 - 4.30 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ],
+        "Selasa": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "ادب",
+            "topic": "ادب دان اخلاق إسلامية",
+            "obj": "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.",
+            "act": "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن",
+            "bbm": "بوكو تيكس، لمبارن كرجا"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 حنفي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ],
+        "Khamis": [
+          {
+            "time": "1.30 - 2.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "PCHI / صلاة ظهر",
+            "topic": "PCHI دان صلاة ظهر برجماعة",
+            "obj": "موريد داڤت ملاكوكن PCHI دان صلاة ظهر دڠن سمڤورنا.",
+            "act": "1. تونجوق چارا ڬورو\n2. عملي صلاة ظهر\n3. ڤنيلاين",
+            "bbm": "تيكر صلاة، چارتا صلاة"
+          },
+          {
+            "time": "2.00 - 3.00 ڤتڠ",
+            "cls": "4 حنبلي",
+            "subj": "تلاوة القرآن",
+            "topic": "تلاوة القرآن",
+            "obj": "موريد داڤت ممباچ ايات القرآن دڠن برتجويد.",
+            "act": "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين",
+            "bbm": "مصحف، كاد حروف"
+          },
+          {
+            "time": "3.00 - 3.30 ڤتڠ",
+            "cls": "4 شافعي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          },
+          {
+            "time": "3.30 - 4.00 ڤتڠ",
+            "cls": "4 مالكي",
+            "subj": "سيرة",
+            "topic": "تاجوق سيرة",
+            "obj": "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.",
+            "act": "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن",
+            "bbm": "بوكو تيكس، كاد ڬمبر"
+          }
+        ]
+      }
+    }
+  }
 ];
 
 const RPT_BANK = [
@@ -734,30 +2699,381 @@ const DAY_OFFSET = { Isnin: 0, Selasa: 1, Khamis: 3 };
 function getGasUrl() { try { return localStorage.getItem("skss_gas_url") || ""; } catch (e) { return ""; } }
 function getAdminPin() { try { return localStorage.getItem("skss_admin_pin") || DEFAULT_ADMIN_PIN; } catch (e) { return DEFAULT_ADMIN_PIN; } }
 function getCoordPin() { try { return localStorage.getItem("skss_coord_pin") || DEFAULT_COORD_PIN; } catch (e) { return DEFAULT_COORD_PIN; } }
-function getRPHKey(tId, week, day) { return `${tId}_W${week}_${day}`; }
+
+// === PENGURUSAN 2 SESI & TEMPLAT JADUAL GURU ===
+let currentSession = "Sesi Pagi";
+
+function isTwoSessionTeacher(t) {
+  return !!(t && t.session && t.session.includes("/"));
+}
+
+function getActiveSessionForTeacher(t) {
+  if (!t) return "Sesi Pagi";
+  if (isTwoSessionTeacher(t)) return currentSession;
+  return (t.session && t.session.includes("Petang")) ? "Sesi Petang" : "Sesi Pagi";
+}
+
+function updateSessionSwitcherUI(t) {
+  const wrap = document.getElementById("sessionWrap");
+  if (!wrap) return;
+  if (isTwoSessionTeacher(t)) {
+    wrap.style.display = "block";
+    document.getElementById("btnSesiPagi").classList.toggle("active", currentSession === "Sesi Pagi");
+    document.getElementById("btnSesiPetang").classList.toggle("active", currentSession === "Sesi Petang");
+  } else {
+    wrap.style.display = "none";
+    currentSession = getActiveSessionForTeacher(t);
+  }
+}
+
+function switchSession(sess) {
+  currentSession = sess;
+  const t = TEACHERS.find(x => x.id === document.getElementById("teacherSelect").value);
+  updateSessionSwitcherUI(t);
+  autoFillSchedule(false);
+}
+
+function getScheduleKey(tId, sess, day) {
+  return `skss_sched_${tId}_${sess}_${day}`;
+}
+
+function parseStartMinutes(timeStr) {
+  if (!timeStr) return 9999;
+  const m = String(timeStr).match(/(\d{1,2})[.:](\d{2})/);
+  if (!m) return 9999;
+  let hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  if (hh >= 1 && hh <= 6 && !String(timeStr).includes("ڤاڬي")) hh += 12;
+  return hh * 60 + mm;
+}
+
+function sortSlotsByTime(slots) {
+  return [...slots].sort((a, b) => parseStartMinutes(a.time) - parseStartMinutes(b.time));
+}
+
+function autoGenerateDefaultSchedule(t, sess, day) {
+  const isPagi = (sess === "Sesi Pagi");
+  const defaultClass = (t.id === "idayu") ? (isPagi ? "1 حنفي" : "5 حنبلي") :
+                       (t.id === "haliah") ? (isPagi ? "1 شافعي" : "5 شافعي") :
+                       (t.id === "ain") ? "4 حنفي" :
+                       (t.id === "rohaizan") ? "5 حنفي" :
+                       (t.id === "jiha") ? "5 مالكي" :
+                       (t.id === "mira") ? "4 مالكي" :
+                       (t.id === "ida") ? "3 حنبلي" :
+                       (t.id === "aqilah") ? "4 شافعي" :
+                       (t.id === "husna") ? "4 حنبلي" : "1 حنفي";
+  if (isPagi) {
+    return [
+      { time: "8.00 - 9.00 ڤاڬي", cls: defaultClass, subj: "القرآن", topic: "تلاوة دان تجويد القرآن", obj: "موريد داڤت ممباچ ايات دڠن برتجويد دان لنچر.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين", bbm: "مصحف، كاد حروف" },
+      { time: "10.00 - 10.30 ڤاڬي", cls: defaultClass, subj: day === "Khamis" ? "ادب" : "عقيدة", topic: day === "Khamis" ? "ادب دان اخلاق إسلامية" : "تاجوق عقيدة", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ ڤلاجرن.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
+      { time: "10.30 - 11.00 ڤاڬي", cls: defaultClass, subj: day === "Selasa" ? "سيرة" : "عبادة", topic: day === "Selasa" ? "تاجوق سيرة" : "تاجوق عبادة", obj: "موريد داڤت مڠواساءي دان مڠعملكن علمو يڠ دڤلاجري.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
+    ];
+  } else {
+    const start1 = (day === "Isnin") ? "2.00 - 2.30 ڤتڠ" : "1.30 - 2.00 ڤتڠ";
+    const start2 = (day === "Isnin") ? "2.30 - 3.30 ڤتڠ" : "2.00 - 3.00 ڤتڠ";
+    const start3 = (day === "Isnin") ? "3.30 - 4.00 ڤتڠ" : "3.00 - 3.30 ڤتڠ";
+    const start4 = (day === "Isnin") ? "4.00 - 4.30 ڤتڠ" : "3.30 - 4.00 ڤتڠ";
+    return [
+      { time: start1, cls: defaultClass, subj: "عملي صلاة", topic: "عملي صلاة", obj: "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.", act: "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين", bbm: "تيكر صلاة، چارتا صلاة" },
+      { time: start2, cls: defaultClass, subj: "القرآن", topic: "تسميع دان كفهمن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "مصحف، كاد حروف" },
+      { time: start3, cls: defaultClass, subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.", act: "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن", bbm: "بوكو تيكس، لمبارن كرجا" },
+      { time: start4, cls: defaultClass, subj: "بهاس عرب", topic: "كوسا كات بهاس عرب", obj: "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.", act: "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب", bbm: "كاد ايمبسن، بوكو تيكس" }
+    ];
+  }
+}
+
+function getTeacherDaySchedule(t, sess, day) {
+  let result = [];
+  // 1. Semak templat jadual yang disimpan oleh guru/admin dalam localStorage
+  try {
+    const raw = localStorage.getItem(getScheduleKey(t.id, sess, day));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) result = parsed;
+    }
+  } catch (e) {}
+  // 2. Semak jadual terbina dalam mengikut sesi (jika ada)
+  if (!result.length && t.schedule && t.schedule[sess] && Array.isArray(t.schedule[sess][day])) {
+    result = t.schedule[sess][day];
+  }
+  // 3. Fallback kepada jadual asal guru (format lama: t.schedule[day])
+  if (!result.length && t.schedule && Array.isArray(t.schedule[day])) {
+    result = t.schedule[day];
+  }
+  // 4. Jika masih kosong, jana auto jadual guru mengikut sesi & hari!
+  if (!result.length) {
+    result = autoGenerateDefaultSchedule(t, sess, day);
+  }
+  return sortSlotsByTime(result);
+}
+
+function openScheduleTemplateModal() {
+  const tId = document.getElementById("teacherSelect").value;
+  const t = TEACHERS.find(x => x.id === tId) || TEACHERS[0];
+  const day = document.getElementById("daySelect").value;
+  const sess = getActiveSessionForTeacher(t);
+  document.getElementById("schedModalSubtitle").textContent = `Guru: ${t.name} — Kemaskini slot jadual dan simpan untuk auto-susun e-RPH.`;
+  document.getElementById("schedModalSession").value = sess;
+  document.getElementById("schedModalSession").style.display = isTwoSessionTeacher(t) ? "block" : "none";
+  document.getElementById("schedModalDay").value = day;
+  renderScheduleEditor();
+  document.getElementById("schedTemplateModal").style.display = "flex";
+}
+
+function renderScheduleEditor() {
+  const tId = document.getElementById("teacherSelect").value;
+  const t = TEACHERS.find(x => x.id === tId) || TEACHERS[0];
+  const sess = isTwoSessionTeacher(t) ? document.getElementById("schedModalSession").value : getActiveSessionForTeacher(t);
+  const day = document.getElementById("schedModalDay").value;
+  const slots = getTeacherDaySchedule(t, sess, day);
+  const box = document.getElementById("schedEditorRows");
+  box.innerHTML = "";
+  const list = slots.length ? slots : [
+    { time: sess === "Sesi Pagi" ? "8.00 - 9.00 ڤاڬي" : "2.00 - 3.00 ڤتڠ", cls: "", subj: "", topic: "", obj: "", act: "", bbm: "" }
+  ];
+  list.forEach(s => appendScheduleRow(box, s));
+}
+
+function appendScheduleRow(box, s = {}) {
+  const div = document.createElement("div");
+  div.className = "sched-row";
+  div.innerHTML = `
+    <input type="text" class="sc-time" placeholder="Masa (cth: 8.00 - 9.00)" value="${(s.time || "").replace(/"/g, '&quot;')}">
+    <input type="text" class="sc-cls" placeholder="Kelas (cth: 2 شافعي)" value="${(s.cls || "").replace(/"/g, '&quot;')}">
+    <input type="text" class="sc-subj" placeholder="Subjek (cth: عقيدة)" value="${(s.subj || "").replace(/"/g, '&quot;')}">
+    <input type="text" class="sc-topic" placeholder="Tajuk / Catatan" value="${(s.topic || "").replace(/"/g, '&quot;')}">
+    <button type="button" class="btn-outline" style="padding:4px 8px; color:#dc2626; border-color:#fca5a5;" onclick="this.parentElement.remove()">Buang</button>
+  `;
+  box.appendChild(div);
+}
+
+function addScheduleEditorRow() {
+  const box = document.getElementById("schedEditorRows");
+  const sess = document.getElementById("schedModalSession").value;
+  appendScheduleRow(box, { time: sess === "Sesi Pagi" ? "10.00 - 10.30 ڤاڬي" : "3.30 - 4.00 ڤتڠ" });
+}
+
+function saveScheduleEditor() {
+  const tId = document.getElementById("teacherSelect").value;
+  const t = TEACHERS.find(x => x.id === tId) || TEACHERS[0];
+  const sess = isTwoSessionTeacher(t) ? document.getElementById("schedModalSession").value : getActiveSessionForTeacher(t);
+  const day = document.getElementById("schedModalDay").value;
+  const rows = [];
+  document.querySelectorAll("#schedEditorRows .sched-row").forEach(r => {
+    const time = r.querySelector(".sc-time").value.trim();
+    const cls = r.querySelector(".sc-cls").value.trim();
+    const subj = r.querySelector(".sc-subj").value.trim();
+    const topic = r.querySelector(".sc-topic").value.trim();
+    if (time || cls || subj || topic) {
+      rows.push({
+        time, cls, subj, topic,
+        obj: "موريد داڤت ممهمي دان مڠواساءي تاجوق يڠ دڤلاجري.",
+        act: "1. ڤنرڠن ڬورو\n2. لاتيه توبي / ڤربينچڠن\n3. روموسن",
+        bbm: "بوكو تيكس، لمبارن كرجا"
+      });
+    }
+  });
+  try { localStorage.setItem(getScheduleKey(t.id, sess, day), JSON.stringify(rows)); } catch (e) {}
+  currentSession = sess;
+  updateSessionSwitcherUI(t);
+  document.getElementById("daySelect").value = day;
+  document.getElementById("schedTemplateModal").style.display = "none";
+  autoFillSchedule(true);
+  alert("Templat jadual disimpan dan e-RPH telah disusun secara automatik!");
+}
+
+function getActiveSessionYear() {
+  try {
+    const saved = localStorage.getItem("skss_session_year");
+    if (saved && /^\d{4}$/.test(saved)) return parseInt(saved, 10);
+  } catch (e) {}
+  return 2027;
+}
+
+function applySessionYearUI(year) {
+  const y = String(year || 2027);
+  document.title = `Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi ${y} Online)`;
+  document.querySelectorAll(".sesi-tahun-sync").forEach(el => el.textContent = y);
+  const sel = document.getElementById("sessionYearSelect");
+  if (sel) {
+    if (!Array.from(sel.options).some(o => o.value === y)) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      sel.appendChild(opt);
+    }
+    sel.value = y;
+  }
+  const adm = document.getElementById("adminSessionYearInput");
+  if (adm) adm.value = y;
+}
+
+function changeSessionYear(newYear) {
+  const y = parseInt(newYear, 10);
+  if (!y || y < 2020 || y > 2050) {
+    alert("Sila masukkan tahun sesi yang sah (2020–2050).");
+    return;
+  }
+  try { localStorage.setItem("skss_session_year", String(y)); } catch (e) {}
+  applySessionYearUI(y);
+  populateWeekDropdown();
+  autoFillSchedule(false);
+}
+
+function updateSessionYearFromAdmin() {
+  const val = document.getElementById("adminSessionYearInput").value.trim();
+  changeSessionYear(val);
+  alert("Sesi tahun dikemaskini kepada " + val + ".");
+}
+
+function getRPHKey(tId, week, day) {
+  const y = getActiveSessionYear();
+  const yPrefix = (y === 2027) ? "" : `Y${y}_`;
+  const t = TEACHERS.find(x => x.id === tId);
+  if (isTwoSessionTeacher(t)) {
+    const sTag = (currentSession === "Sesi Petang") ? "PTG" : "PAGI";
+    return `${yPrefix}${tId}_${sTag}_W${week}_${day}`;
+  }
+  return `${yPrefix}${tId}_W${week}_${day}`;
+}
+
+// === TAKWIM AKADEMIK KPM 2027 (KUMPULAN B — PAHANG) ===
+const KPM_2027_BLOCKS = [
+  { label: "Penggal 1 (04 Jan – 05 Mac 2027) — 9 Minggu", start: [2027, 0, 4], count: 9 },
+  { label: "Penggal 1 (15 Mac – 21 Mei 2027) — 10 Minggu", start: [2027, 2, 15], count: 10 },
+  { label: "Penggal 2 (07 Jun – 27 Ogos 2027) — 12 Minggu", start: [2027, 5, 7], count: 12 },
+  { label: "Penggal 2 (06 Sep – 03 Dis 2027) — 13 Minggu", start: [2027, 8, 6], count: 13 }
+];
+
+const KPM_2027_HOLIDAYS = {
+  "2027-02-05": "Cuti Tambahan KPM (Tahun Baharu Cina)",
+  "2027-02-09": "Cuti Tambahan KPM (Tahun Baharu Cina)",
+  "2027-02-10": "Cuti Tambahan KPM (Tahun Baharu Cina)",
+  "2027-02-11": "Cuti Tambahan KPM (Tahun Baharu Cina)",
+  "2027-02-12": "Cuti Tambahan KPM (Tahun Baharu Cina)",
+  "2027-05-17": "Hari Raya Korban (Cuti Perayaan)",
+  "2027-05-18": "Cuti Tambahan KPM (Hari Raya Korban)",
+  "2027-05-19": "Cuti Tambahan KPM (Hari Raya Korban)",
+  "2027-05-20": "Hari Wesak (Cuti Perayaan)",
+  "2027-05-21": "Cuti Tambahan KPM (Hari Wesak)",
+  "2027-10-27": "Cuti Tambahan KPM (Hari Deepavali)",
+  "2027-10-28": "Hari Deepavali (Cuti Perayaan)",
+  "2027-10-29": "Cuti Tambahan KPM (Hari Deepavali)"
+};
+
+function getKPM2027WeekStart(weekNum) {
+  let w = Math.max(1, parseInt(weekNum, 10) || 1);
+  let cursor = 1;
+  for (const blk of KPM_2027_BLOCKS) {
+    if (w < cursor + blk.count) {
+      const offsetWeeks = w - cursor;
+      const d = new Date(blk.start[0], blk.start[1], blk.start[2]);
+      d.setDate(d.getDate() + offsetWeeks * 7);
+      return d;
+    }
+    cursor += blk.count;
+  }
+  const last = KPM_2027_BLOCKS[KPM_2027_BLOCKS.length - 1];
+  const d = new Date(last.start[0], last.start[1], last.start[2]);
+  d.setDate(d.getDate() + (last.count - 1) * 7);
+  return d;
+}
+
+function formatISODateLocal(d) {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
 
 function computeDateForWeekDay(weekNum, dayName) {
-  const base = new Date(2027, 0, 4);
-  base.setDate(base.getDate() + (Math.max(1, parseInt(weekNum) || 1) - 1) * 7 + (DAY_OFFSET[dayName] || 0));
-  return base.toISOString().split("T")[0];
+  const y = getActiveSessionYear();
+  let base;
+  if (y === 2027) {
+    base = getKPM2027WeekStart(weekNum);
+  } else {
+    base = new Date(y, 0, 1);
+    while (base.getDay() !== 1) base.setDate(base.getDate() + 1);
+    base.setDate(base.getDate() + (Math.max(1, parseInt(weekNum, 10) || 1) - 1) * 7);
+  }
+  base.setDate(base.getDate() + (DAY_OFFSET[dayName] || 0));
+  return formatISODateLocal(base);
+}
+
+function populateWeekDropdown() {
+  const wkSel = document.getElementById("weekInput");
+  if (!wkSel) return;
+  const prevVal = wkSel.value || "1";
+  wkSel.innerHTML = "";
+  const y = getActiveSessionYear();
+
+  if (y === 2027) {
+    let wNum = 1;
+    KPM_2027_BLOCKS.forEach((blk, idx) => {
+      const og = document.createElement("optgroup");
+      og.label = blk.label;
+      for (let i = 0; i < blk.count; i++) {
+        const mon = new Date(blk.start[0], blk.start[1], blk.start[2] + i * 7);
+        const fri = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 4);
+        const mStr = `${String(mon.getDate()).padStart(2,"0")}/${String(mon.getMonth()+1).padStart(2,"0")}`;
+        const fStr = `${String(fri.getDate()).padStart(2,"0")}/${String(fri.getMonth()+1).padStart(2,"0")}`;
+        const opt = document.createElement("option");
+        opt.value = wNum;
+        opt.textContent = `Minggu ${wNum} (${mStr} – ${fStr})`;
+        og.appendChild(opt);
+        wNum++;
+      }
+      wkSel.appendChild(og);
+      const holidayLabels = [
+        "── Cuti Penggal 1: 06/03 – 14/03/2027 (Hari Raya Puasa) ──",
+        "── Cuti Pertengahan Tahun: 22/05 – 06/06/2027 ──",
+        "── Cuti Penggal 2: 28/08 – 05/09/2027 ──",
+        "── Cuti Akhir Persekolahan: 04/12 – 31/12/2027 ──"
+      ];
+      const hOpt = document.createElement("option");
+      hOpt.disabled = true;
+      hOpt.textContent = holidayLabels[idx];
+      wkSel.appendChild(hOpt);
+    });
+  } else {
+    for (let i = 1; i <= 44; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = "Minggu " + i;
+      wkSel.appendChild(opt);
+    }
+  }
+  if (Array.from(wkSel.options).some(o => !o.disabled && o.value === prevVal)) {
+    wkSel.value = prevVal;
+  } else {
+    wkSel.value = "1";
+  }
+}
+
+function updateHolidayNote(isoDate) {
+  const noteEl = document.getElementById("holidayNote");
+  if (!noteEl) return;
+  const msg = (getActiveSessionYear() === 2027) ? KPM_2027_HOLIDAYS[isoDate] : "";
+  if (msg) {
+    noteEl.textContent = "📌 " + msg;
+    noteEl.style.display = "block";
+  } else {
+    noteEl.textContent = "";
+    noteEl.style.display = "none";
+  }
 }
 
 function initWeekAndRPT() {
-  const wkSel = document.getElementById("weekInput");
-  wkSel.innerHTML = "";
-  for (let i = 1; i <= 42; i++) {
-    const opt = document.createElement("option");
-    opt.value = i;
-    opt.textContent = "Minggu " + i;
-    wkSel.appendChild(opt);
-  }
+  populateWeekDropdown();
   const rptSel = document.getElementById("rptSelect");
-  RPT_BANK.forEach((r, idx) => {
-    const opt = document.createElement("option");
-    opt.value = idx;
-    opt.textContent = r.label;
-    rptSel.appendChild(opt);
-  });
+  if (rptSel && rptSel.options.length <= 1) {
+    RPT_BANK.forEach((r, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = r.label;
+      rptSel.appendChild(opt);
+    });
+  }
 }
 
 function syncTeacherDropdowns() {
@@ -793,13 +3109,18 @@ function renderSlots(slots) {
 }
 
 function autoFillSchedule(forceTemplate = false) {
-  const tId = document.getElementById("teacherSelect").value;
+  if (!isCoordMode && !isAdminMode && loggedInTeacherId) {
+    document.getElementById("teacherSelect").value = loggedInTeacherId;
+    document.getElementById("teacherSelect").disabled = true;
+  }
+  const tId = (!isCoordMode && !isAdminMode && loggedInTeacherId) ? loggedInTeacherId : document.getElementById("teacherSelect").value;
   const week = document.getElementById("weekInput").value;
   const day = document.getElementById("daySelect").value;
   const teacher = TEACHERS.find(t => t.id === tId) || TEACHERS[0];
   const autoDate = computeDateForWeekDay(week, day);
 
   document.getElementById("dateInput").value = autoDate;
+  updateHolidayNote(autoDate);
   document.getElementById("f_teacher").textContent = teacher.jawi;
   document.getElementById("f_week").textContent = week;
   document.getElementById("f_day").textContent = DAY_JAWI[day] || day;
@@ -812,27 +3133,53 @@ function autoFillSchedule(forceTemplate = false) {
     try { const raw = localStorage.getItem("skss_rec_" + key); if (raw) savedRec = JSON.parse(raw); } catch (e) {}
   }
 
+  updateSessionSwitcherUI(teacher);
+  const activeSess = getActiveSessionForTeacher(teacher);
   if (!forceTemplate && savedRec && savedRec.slots_html) {
     document.getElementById("slotsBody").innerHTML = savedRec.slots_html;
     if (savedRec.review_text) document.getElementById("f_review").innerHTML = savedRec.review_text;
     if (savedRec.reviewed_date) document.getElementById("f_review_date").textContent = savedRec.reviewed_date;
   } else {
-    renderSlots(teacher.schedule && teacher.schedule[day]);
+    const autoSlots = getTeacherDaySchedule(teacher, activeSess, day);
+    renderSlots(autoSlots);
     document.getElementById("f_review").innerHTML = "<strong>اولسن:</strong><br><br><br>";
     document.getElementById("f_review_date").textContent = "........................";
   }
-  if (isCoordMode) updateCoordStatusBadge();
+  if (isCoordMode) {
+    setSlotEditable(false);
+    if (!document.getElementById("f_review_date").textContent || document.getElementById("f_review_date").textContent.includes("...")) {
+      document.getElementById("f_review_date").textContent = getTodayMY();
+    }
+    if (savedRec && savedRec.signature_data) applySigImgToBox(savedRec.signature_data);
+    else restoreSigPreview();
+    updateCoordStatusBadge();
+  } else {
+    setSlotEditable(true);
+    if (savedRec && savedRec.signature_data) applySigImgToBox(savedRec.signature_data);
+  }
 }
 
 function applyRPT() {
   const idx = document.getElementById("rptSelect").value;
   if (idx === "") return;
   const r = RPT_BANK[parseInt(idx)];
-  const firstRow = document.querySelector("#slotsBody tr");
-  if (!firstRow) return;
-  const cells = firstRow.querySelectorAll("td");
-  cells[1].innerHTML = `<strong>مات ڤلاجرن:</strong> ${r.subj}<br><br><strong>تاجوق:</strong> ${r.topic}`;
-  cells[2].innerHTML = `<strong>اوبجيكتيف:</strong> ${r.obj}<br><br><strong>اكتيويتي:</strong><br>${r.act}<br><br><strong>BBM:</strong> ${r.bbm}`;
+  const target = document.getElementById("rptSlotTarget")?.value || "0";
+  const rows = Array.from(document.querySelectorAll("#slotsBody tr"));
+  if (!rows.length) return;
+  const applyToRow = (row) => {
+    const cells = row.querySelectorAll("td");
+    if (cells.length >= 3) {
+      cells[1].innerHTML = `<strong>مات ڤلاجرن:</strong> ${r.subj}<br><br><strong>تاجوق:</strong> ${r.topic}`;
+      cells[2].innerHTML = `<strong>اوبجيكتيف:</strong> ${r.obj}<br><br><strong>اكتيويتي:</strong><br>${r.act}<br><br><strong>BBM:</strong> ${r.bbm}`;
+    }
+  };
+  if (target === "ALL") {
+    rows.forEach(applyToRow);
+  } else {
+    const rIdx = parseInt(target, 10);
+    if (rows[rIdx]) applyToRow(rows[rIdx]);
+    else alert("Slot " + (rIdx + 1) + " tidak wujud pada jadual hari ini.");
+  }
 }
 
 function applyQuickRef() {
@@ -844,7 +3191,7 @@ function applyQuickRef() {
 }
 
 async function saveCurrentRPH(overrideStatus = null, overrideRevDate = null) {
-  const tId = document.getElementById("teacherSelect").value;
+  const tId = (!isCoordMode && !isAdminMode && loggedInTeacherId) ? loggedInTeacherId : document.getElementById("teacherSelect").value;
   const teacher = TEACHERS.find(t => t.id === tId) || TEACHERS[0];
   const week = document.getElementById("weekInput").value;
   const day = document.getElementById("daySelect").value;
@@ -858,11 +3205,15 @@ async function saveCurrentRPH(overrideStatus = null, overrideRevDate = null) {
     teacher_name: teacher.name,
     week,
     day,
+    session: getActiveSessionForTeacher(teacher),
     date,
     slots_html: document.getElementById("slotsBody").innerHTML,
     review_text: document.getElementById("f_review").innerHTML,
     status: overrideStatus || "Dihantar",
-    reviewed_date: overrideRevDate || ""
+    reviewed_date: overrideRevDate || (isCoordMode ? getTodayMY() : ""),
+    reviewer_name: (document.getElementById("f_reviewer_name")?.textContent || "").trim(),
+    reviewer_title: (document.getElementById("f_reviewer_title")?.textContent || "").trim(),
+    signature_data: currentSigDataUrl || (function(){ try { return localStorage.getItem("skss_pentadbir_sig") || ""; } catch(e){ return ""; } })()
   };
 
   ONLINE_RECORDS[key] = payload;
@@ -920,7 +3271,7 @@ function saveGasUrl() {
 }
 
 function printFullWeek() {
-  const tId = document.getElementById("teacherSelect").value;
+  const tId = (!isCoordMode && !isAdminMode && loggedInTeacherId) ? loggedInTeacherId : document.getElementById("teacherSelect").value;
   const week = document.getElementById("weekInput").value;
   const teacher = TEACHERS.find(t => t.id === tId) || TEACHERS[0];
   const area = document.getElementById("weekPrintArea");
@@ -940,7 +3291,7 @@ function printFullWeek() {
     } else {
       const tb = clone.querySelector("#slotsBody");
       tb.innerHTML = "";
-      const list = (teacher.schedule && teacher.schedule[day]) || [];
+      const list = getTeacherDaySchedule(teacher, getActiveSessionForTeacher(teacher), day);
       list.forEach(s => {
         const tr = document.createElement("tr");
         tr.innerHTML = `<td class="slot-area"><strong>ماس:</strong> ${s.time}<br><br><strong>كلس:</strong> ${s.cls}</td><td class="slot-area"><strong>مات ڤلاجرن:</strong> ${s.subj}<br><br><strong>تاجوق:</strong> ${s.topic}</td><td class="slot-area"><strong>اوبجيكتيف:</strong> ${s.obj}<br><br><strong>اكتيويتي:</strong><br>${(s.act||"").replace(/\n/g,"<br>")}<br><br><strong>BBM:</strong> ${s.bbm}</td><td class="slot-area">___ / ___ موريد منچاڤاي اوبجيكتيف.<br><br><strong>چاتتن:</strong></td>`;
@@ -963,9 +3314,16 @@ function attemptLogin() {
   const pin = document.getElementById("loginPin").value.trim();
   const t = TEACHERS.find(x => x.id === tId);
   if (t && String(t.pin) === pin) {
+    isCoordMode = false;
+    isAdminMode = false;
+    loggedInTeacherId = tId;
+    document.body.classList.remove("pentadbir-mode");
     document.getElementById("loginErr").style.display = "none";
     document.getElementById("loginModal").style.display = "none";
-    document.getElementById("teacherSelect").value = tId;
+    const tSel = document.getElementById("teacherSelect");
+    tSel.value = tId;
+    tSel.disabled = true;
+    tSel.title = "Dikunci kepada akaun anda sahaja";
     document.getElementById("userBadge").textContent = "Guru: " + t.name;
     autoFillSchedule(false);
   } else {
@@ -974,19 +3332,51 @@ function attemptLogin() {
 }
 
 function logoutUser() {
+  loggedInTeacherId = null;
+  isCoordMode = false;
+  isAdminMode = false;
+  document.body.classList.remove("pentadbir-mode");
+  document.getElementById("coordBanner").style.display = "none";
+  document.getElementById("adminPanel").style.display = "none";
   document.getElementById("loginPin").value = "";
+  document.getElementById("userBadge").textContent = "Belum Log Masuk";
+  const tSel = document.getElementById("teacherSelect");
+  tSel.disabled = true;
   document.getElementById("loginModal").style.display = "flex";
 }
 
 function openCoordModal() { document.getElementById("coordLoginModal").style.display = "flex"; }
+function getTodayMY() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}/${mm}/${yyyy}`;
+}
+
+function setSlotEditable(editable) {
+  document.querySelectorAll("#slotsBody td, #f_teacher, #f_week, #f_day, #f_date").forEach(el => {
+    el.setAttribute("contenteditable", editable ? "true" : "false");
+  });
+}
+
 function verifyCoord() {
   if (document.getElementById("coordPinInput").value.trim() === getCoordPin()) {
     isCoordMode = true;
+    isAdminMode = false;
+    loggedInTeacherId = null;
+    document.getElementById("teacherSelect").disabled = false;
+    document.getElementById("teacherSelect").title = "";
+    document.body.classList.add("pentadbir-mode");
     document.getElementById("coordLoginModal").style.display = "none";
     document.getElementById("loginModal").style.display = "none";
+    document.getElementById("adminPanel").style.display = "none";
     document.getElementById("coordBanner").style.display = "flex";
-    document.getElementById("userBadge").textContent = "Mod: Guru Penyelaras";
+    document.getElementById("userBadge").textContent = "Mod: Pentadbir";
     document.getElementById("reviewBox").style.display = "block";
+    document.getElementById("f_review_date").textContent = getTodayMY();
+    setSlotEditable(false);
+    restoreSigPreview();
     openCoordOverview();
   } else {
     document.getElementById("coordErr").style.display = "block";
@@ -994,7 +3384,9 @@ function verifyCoord() {
 }
 function exitCoordMode() {
   isCoordMode = false;
+  document.body.classList.remove("pentadbir-mode");
   document.getElementById("coordBanner").style.display = "none";
+  setSlotEditable(true);
   logoutUser();
 }
 
@@ -1066,6 +3458,11 @@ function jumpToTeacherRPH(tId) {
 function openAdminModal() { document.getElementById("adminLoginModal").style.display = "flex"; }
 function verifyAdmin() {
   if (document.getElementById("adminPinInput").value.trim() === getAdminPin()) {
+    isAdminMode = true;
+    isCoordMode = false;
+    loggedInTeacherId = null;
+    document.getElementById("teacherSelect").disabled = false;
+    document.getElementById("teacherSelect").title = "";
     document.getElementById("adminLoginModal").style.display = "none";
     document.getElementById("loginModal").style.display = "none";
     document.getElementById("adminPanel").style.display = "block";
@@ -1115,11 +3512,20 @@ function updateAdminPin() {
 }
 function updateCoordPin() {
   const v = document.getElementById("newCoordPin").value.trim();
-  if (v) { try { localStorage.setItem("skss_coord_pin", v); } catch (e) {} alert("Kod Penyelaras ditukar."); }
+  if (v) { try { localStorage.setItem("skss_coord_pin", v); } catch (e) {} alert("Kod Pentadbir ditukar."); }
 }
 
 function exportJSON() {
-  const blob = new Blob([JSON.stringify({ school: "SK Sungai Soi", sheetId: SHEET_ID, records: ONLINE_RECORDS }, null, 2)], { type: "application/json" });
+  let recordsToExport = ONLINE_RECORDS;
+  if (!isCoordMode && !isAdminMode && loggedInTeacherId) {
+    recordsToExport = {};
+    Object.keys(ONLINE_RECORDS).forEach(k => {
+      if (ONLINE_RECORDS[k] && ONLINE_RECORDS[k].teacher_id === loggedInTeacherId) {
+        recordsToExport[k] = ONLINE_RECORDS[k];
+      }
+    });
+  }
+  const blob = new Blob([JSON.stringify({ school: "SK Sungai Soi", sheetId: SHEET_ID, records: recordsToExport }, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ERPH_SKSS_2027_Backup.json"; a.click();
 }
 
@@ -1152,11 +3558,250 @@ function restoreLogos() {
   document.getElementById(id).addEventListener("change", () => autoFillSchedule(false));
 });
 
+document.getElementById("teacherSelect").disabled = true;
 initWeekAndRPT();
+applySessionYearUI(getActiveSessionYear());
 syncTeacherDropdowns();
 restoreLogos();
 autoFillSchedule(false);
 syncFromSheet();
+
+let sigDrawing = false;
+let sigHasStroke = false;
+let currentSigDataUrl = "";
+
+function initSigCanvas() {
+  const canvas = document.getElementById("sigCanvas");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.max(300, Math.floor(rect.width));
+  canvas.height = 150;
+  const ctx = canvas.getContext("2d");
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#000000";
+
+  function getPos(e) {
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
+  }
+  const start = e => { sigDrawing = true; sigHasStroke = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); e.preventDefault(); };
+  const move = e => { if (!sigDrawing) return; const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); e.preventDefault(); };
+  const end = () => { sigDrawing = false; };
+
+  canvas.onmousedown = start; canvas.onmousemove = move; window.addEventListener("mouseup", end);
+  canvas.ontouchstart = start; canvas.ontouchmove = move; canvas.ontouchend = end;
+}
+
+function openSignatureModal() {
+  document.getElementById("sigModal").style.display = "flex";
+  setTimeout(initSigCanvas, 50);
+}
+
+function clearSigCanvas() {
+  const canvas = document.getElementById("sigCanvas");
+  if (!canvas) return;
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  sigHasStroke = false;
+}
+
+function uploadSigImage(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    currentSigDataUrl = e.target.result;
+    try { localStorage.setItem("skss_pentadbir_sig", currentSigDataUrl); } catch (err) {}
+    applySigImgToBox(currentSigDataUrl);
+    document.getElementById("f_review_date").textContent = getTodayMY();
+    document.getElementById("sigModal").style.display = "none";
+  };
+  r.readAsDataURL(f);
+}
+
+function applySigImgToBox(src) {
+  const img = document.getElementById("f_sig_img");
+  if (!img || !src) return;
+  img.src = src;
+  img.style.display = "block";
+  toggleSigQuickActions(true);
+}
+
+function restoreSigPreview() {
+  try {
+    const saved = localStorage.getItem("skss_pentadbir_sig");
+    if (saved) { currentSigDataUrl = saved; applySigImgToBox(saved); }
+  } catch (e) {}
+}
+
+function applySignatureToRPH() {
+  const canvas = document.getElementById("sigCanvas");
+  if (!sigHasStroke && !currentSigDataUrl) {
+    alert("Sila lukis tandatangan atau muat naik imej terlebih dahulu.");
+    return;
+  }
+  if (sigHasStroke && canvas) {
+    currentSigDataUrl = canvas.toDataURL("image/png");
+    try { localStorage.setItem("skss_pentadbir_sig", currentSigDataUrl); } catch (e) {}
+  }
+  applySigImgToBox(currentSigDataUrl);
+  document.getElementById("f_review_date").textContent = getTodayMY();
+  document.getElementById("sigModal").style.display = "none";
+}
+
+
+// === PENAMBAHBAIKAN: EDIT NAMA PENTADBIR, EDIT/PADAM TANDATANGAN & REKOD SIMPANAN ===
+function saveReviewerProfile() {
+  const nEl = document.getElementById("f_reviewer_name");
+  const tEl = document.getElementById("f_reviewer_title");
+  try {
+    if (nEl) localStorage.setItem("skss_reviewer_name", nEl.textContent.trim());
+    if (tEl) localStorage.setItem("skss_reviewer_title", tEl.textContent.trim());
+  } catch (e) {}
+}
+
+function restoreReviewerProfile() {
+  const nEl = document.getElementById("f_reviewer_name");
+  const tEl = document.getElementById("f_reviewer_title");
+  try {
+    const n = localStorage.getItem("skss_reviewer_name");
+    const t = localStorage.getItem("skss_reviewer_title");
+    if (n && nEl) nEl.textContent = n;
+    if (t && tEl) tEl.textContent = t;
+  } catch (e) {}
+}
+
+function toggleSigQuickActions(show) {
+  const qa = document.getElementById("sigQuickActions");
+  if (qa) qa.style.display = show ? "flex" : "none";
+}
+
+function deleteSignatureFromRPH() {
+  if (!confirm("Padam tandatangan digital daripada e-RPH ini?")) return;
+  currentSigDataUrl = "";
+  sigHasStroke = false;
+  const img = document.getElementById("f_sig_img");
+  if (img) { img.removeAttribute("src"); img.style.display = "none"; }
+  toggleSigQuickActions(false);
+  try { localStorage.removeItem("skss_pentadbir_sig"); } catch (e) {}
+  // Kemaskini rekod semasa jika wujud
+  const tId = document.getElementById("teacherSelect").value;
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const key = getRPHKey(tId, week, day);
+  if (ONLINE_RECORDS[key]) {
+    ONLINE_RECORDS[key].signature_data = "";
+    try { localStorage.setItem("skss_rec_" + key, JSON.stringify(ONLINE_RECORDS[key])); } catch (e) {}
+  }
+  const canvas = document.getElementById("sigCanvas");
+  if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  document.getElementById("sigModal").style.display = "none";
+}
+
+function getAllSavedRecordsMap() {
+  const map = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("skss_rec_")) {
+        const recKey = k.replace("skss_rec_", "");
+        try { map[recKey] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      }
+    }
+  } catch (e) {}
+  Object.keys(ONLINE_RECORDS).forEach(k => {
+    if (ONLINE_RECORDS[k]) map[k] = ONLINE_RECORDS[k];
+  });
+  return map;
+}
+
+function openHistoryModal() {
+  document.getElementById("historyModal").style.display = "flex";
+  renderHistoryTable();
+}
+
+function renderHistoryTable() {
+  const tbody = document.getElementById("historyTableBody");
+  if (!tbody) return;
+  const q = (document.getElementById("historySearch")?.value || "").toLowerCase().trim();
+  const st = document.getElementById("historyFilterStatus")?.value || "ALL";
+  const allMap = getAllSavedRecordsMap();
+  const list = Object.keys(allMap).map(k => ({ key: k, ...allMap[k] })).filter(r => {
+    if (!isCoordMode && !isAdminMode && loggedInTeacherId && r.teacher_id !== loggedInTeacherId) return false;
+    if (st !== "ALL" && (r.status || "Dihantar") !== st) return false;
+    if (!q) return true;
+    const hay = `${r.teacher_name || ""} ${r.session || ""} minggu ${r.week || ""} ${r.day || ""} ${r.date || ""} ${r.status || ""}`.toLowerCase();
+    return hay.includes(q);
+  }).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (Number(b.week || 0) - Number(a.week || 0)));
+
+  tbody.innerHTML = "";
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:16px;">Tiada rekod simpanan dijumpai.</td></tr>`;
+    return;
+  }
+  list.forEach((r, idx) => {
+    const statusCls = r.status === "Disemak" ? "status-ok" : "status-sent";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td>${r.teacher_name || r.teacher_id || "-"}</td>
+      <td>${r.session || "-"}</td>
+      <td>Minggu ${r.week || "-"}</td>
+      <td>${r.day || "-"}</td>
+      <td>${r.date || "-"}</td>
+      <td><span class="status-pill ${statusCls}">${r.status || "Dihantar"}</span></td>
+      <td style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" style="padding:3px 8px; min-height:28px; font-size:0.75rem;" onclick="loadSavedRecord('${r.key}')">Buka / Edit</button>
+        <button type="button" class="btn-outline" style="padding:3px 8px; min-height:28px; font-size:0.75rem; color:#dc2626; border-color:#fca5a5;" onclick="deleteSavedRecord('${r.key}')">Padam</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function loadSavedRecord(key) {
+  const allMap = getAllSavedRecordsMap();
+  const r = allMap[key];
+  if (!r) return;
+  if (!isCoordMode && !isAdminMode && loggedInTeacherId && r.teacher_id !== loggedInTeacherId) {
+    alert("Akses ditolak: Anda hanya dibenarkan membuka e-RPH anda sendiri.");
+    return;
+  }
+  if (r.teacher_id && TEACHERS.some(t => t.id === r.teacher_id)) {
+    document.getElementById("teacherSelect").value = r.teacher_id;
+  }
+  if (r.session) currentSession = r.session;
+  if (r.week) document.getElementById("weekInput").value = r.week;
+  if (r.day) document.getElementById("daySelect").value = r.day;
+  ONLINE_RECORDS[key] = r;
+  autoFillSchedule(false);
+  if (r.slots_html) document.getElementById("slotsBody").innerHTML = r.slots_html;
+  if (r.review_text) document.getElementById("f_review").innerHTML = r.review_text;
+  if (r.reviewed_date) document.getElementById("f_review_date").textContent = r.reviewed_date;
+  if (r.reviewer_name && document.getElementById("f_reviewer_name")) document.getElementById("f_reviewer_name").textContent = r.reviewer_name;
+  if (r.reviewer_title && document.getElementById("f_reviewer_title")) document.getElementById("f_reviewer_title").textContent = r.reviewer_title;
+  if (r.signature_data) {
+    currentSigDataUrl = r.signature_data;
+    applySigImgToBox(r.signature_data);
+  }
+  document.getElementById("historyModal").style.display = "none";
+}
+
+function deleteSavedRecord(key) {
+  const allMap = getAllSavedRecordsMap();
+  const r = allMap[key];
+  if (!isCoordMode && !isAdminMode && loggedInTeacherId && r && r.teacher_id !== loggedInTeacherId) {
+    alert("Akses ditolak: Anda hanya dibenarkan memadam e-RPH anda sendiri.");
+    return;
+  }
+  if (!confirm("Padam rekod e-RPH ini daripada simpanan?")) return;
+  delete ONLINE_RECORDS[key];
+  try { localStorage.removeItem("skss_rec_" + key); } catch (e) {}
+  renderHistoryTable();
+}
+
+restoreReviewerProfile();
 </script>
 </body>
 </html>
