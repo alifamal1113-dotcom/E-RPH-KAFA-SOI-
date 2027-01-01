@@ -576,6 +576,10 @@
       <input type="text" id="newCoordPin" placeholder="Kod pentadbir baharu" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:170px;">
       <button class="btn-green" onclick="updateCoordPin()">Tukar Kod Pentadbir</button>
     </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="number" id="adminSessionYearInput" min="2024" max="2040" placeholder="Tahun sesi (cth: 2028)" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:170px;">
+      <button class="btn-primary" onclick="updateSessionYearFromAdmin()">Tukar Sesi Tahun</button>
+    </div>
   </div>
   <div style="overflow-x:auto;">
     <table class="admin-table">
@@ -593,12 +597,13 @@
     <p>Lukis tandatangan menggunakan jari/tetikus atau muat naik gambar tandatangan. Ia akan dimasukkan terus ke dalam kotak semakan e-RPH bersama tarikh automatik.</p>
     <canvas id="sigCanvas" class="sig-canvas"></canvas>
     <div class="sig-actions">
-      <button class="btn-outline" type="button" onclick="clearSigCanvas()">Padam</button>
+      <button class="btn-outline" type="button" onclick="clearSigCanvas()">Padam Lakaran</button>
+      <button class="btn-outline" type="button" style="color:#dc2626; border-color:#fca5a5;" onclick="deleteSignatureFromRPH()">Padam dari e-RPH</button>
       <label class="btn-outline" style="display:inline-flex; align-items:center; justify-content:center; cursor:pointer; margin:0; font-size:0.83rem; font-weight:600; padding:8px 12px;">
         Muat Naik Imej
         <input type="file" accept="image/*" style="display:none;" onchange="uploadSigImage(this)">
       </label>
-      <button class="btn-green" type="button" style="flex:1;" onclick="applySignatureToRPH()">Masukkan ke e-RPH</button>
+      <button class="btn-green" type="button" style="flex:1;" onclick="applySignatureToRPH()">Simpan / Kemaskini Tandatangan</button>
       <button class="btn-outline" type="button" onclick="document.getElementById('sigModal').style.display='none'">Tutup</button>
     </div>
   </div>
@@ -633,6 +638,33 @@
   </div>
 </div>
 
+<!-- MODAL REKOD / SEJARAH SIMPANAN E-RPH -->
+<div class="modal-overlay no-print" id="historyModal" style="display:none;">
+  <div class="modal-card" style="max-width:860px; border-top-color:var(--gold); max-height:90vh; display:flex; flex-direction:column;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+      <h2 style="margin:0;">Rekod & Sejarah Simpanan e-RPH</h2>
+      <button class="btn-outline" type="button" onclick="document.getElementById('historyModal').style.display='none'">Tutup</button>
+    </div>
+    <p style="margin-bottom:10px;">Semua data e-RPH yang telah disimpan boleh dilihat semula, dibuka untuk edit, atau dipadam.</p>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <input type="text" id="historySearch" placeholder="Cari nama guru / minggu / hari / tarikh..." style="flex:1; min-width:200px; margin:0;" oninput="renderHistoryTable()">
+      <select id="historyFilterStatus" style="width:auto; min-width:150px; margin:0;" onchange="renderHistoryTable()">
+        <option value="ALL">Semua Status</option>
+        <option value="Dihantar">Dihantar</option>
+        <option value="Disemak">Disemak</option>
+      </select>
+    </div>
+    <div style="overflow:auto; flex:1; border:1px solid #e2e8f0; border-radius:8px;">
+      <table class="admin-table" style="margin:0;">
+        <thead>
+          <tr><th>#</th><th>Guru</th><th>Sesi</th><th>Minggu</th><th>Hari</th><th>Tarikh</th><th>Status</th><th>Tindakan</th></tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <!-- TOOLBAR -->
 <div class="toolbar no-print">
   <div class="dash-brand">
@@ -641,7 +673,7 @@
       <img src="logo_kafa_jakim.jpeg" alt="Logo KAFA JAKIM" class="dash-logo-img logo-jakim-sync" onerror="this.style.display='none'">
     </div>
     <div>
-      <h1>Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi 2027)</h1>
+      <h1>Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi <span class="sesi-tahun-sync">2027</span>)</h1>
       <p>Edisi Atas Talian • Bersepadu Google Sheet ERPH ONLINE MASTER SOI 2027</p>
     </div>
   </div>
@@ -659,6 +691,16 @@
   <div>
     <label for="teacherSelect">Guru</label>
     <select id="teacherSelect"></select>
+  </div>
+  <div>
+    <label for="sessionYearSelect">Sesi Tahun</label>
+    <select id="sessionYearSelect" onchange="changeSessionYear(this.value)">
+      <option value="2026">2026</option>
+      <option value="2027" selected>2027</option>
+      <option value="2028">2028</option>
+      <option value="2029">2029</option>
+      <option value="2030">2030</option>
+    </select>
   </div>
   <div>
     <label for="weekInput">Minggu Persekolahan (1–42)</label>
@@ -680,7 +722,7 @@
     </div>
   </div>
   <div>
-    <label for="dateInput">Tarikh (Auto-Kira 2027)</label>
+    <label for="dateInput">Tarikh (Auto-Kira <span class="sesi-tahun-sync">2027</span>)</label>
     <input type="date" id="dateInput">
   </div>
 
@@ -690,7 +732,14 @@
     <select id="rptSelect" style="width:auto; min-width:220px;">
       <option value="">— Pilih Tajuk RPT (Auto-Isi Slot 1) —</option>
     </select>
-    <button class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="applyRPT()">Masukkan ke Slot 1</button>
+    <select id="rptSlotTarget" style="width:auto; min-width:110px;">
+      <option value="0">Slot 1</option>
+      <option value="1">Slot 2</option>
+      <option value="2">Slot 3</option>
+      <option value="3">Slot 4</option>
+      <option value="ALL">Semua Slot</option>
+    </select>
+    <button class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="applyRPT()">Masukkan ke Slot</button>
     <span style="margin-left:auto; font-size:0.78rem; font-weight:600; color:#1e3a8a;">Refleksi Pantas:</span>
     <select id="quickRefSelect" style="width:auto;">
       <option value="___ / ___ موريد منچاڤاي اوبجيكتيف ڤمبلاجرن.">Mencapai objektif</option>
@@ -703,11 +752,12 @@
 
 
   <div class="btn-bar">
-    <button class="btn-primary" id="btnResetTemplate" onclick="autoFillSchedule(true)">Set Semula Templat Jadual</button>
+    <button class="btn-primary" id="btnResetTemplate" onclick="autoFillSchedule(true)">Jana Auto & Susun e-RPH</button>
     <button class="btn-outline" id="btnEditTemplate" onclick="openScheduleTemplateModal()">Urus / Sunting Templat Jadual</button>
     <button class="btn-gold" id="btnSaveTeacher" onclick="saveCurrentRPH()">Simpan & Hantar (Online/Local)</button>
     <button class="btn-dark" onclick="window.print()">Cetak Hari Ini (A4)</button>
     <button class="btn-green" onclick="printFullWeek()">Cetak 1 Minggu Sekaligus (Isnin–Khamis)</button>
+    <button class="btn-outline" onclick="openHistoryModal()">Lihat Rekod Tersimpan</button>
     <button class="btn-outline" onclick="exportJSON()">Eksport JSON</button>
   </div>
 </div>
@@ -720,7 +770,7 @@
       <div class="rph-header-center">
         <h2>كافا سكوله كبڠساءن سوڠاي سوي، كوانتن، ڤهڠ</h2>
         <div class="sub">KAFA SEKOLAH KEBANGSAAN SUNGAI SOI — 26060 KUANTAN, PAHANG DARUL MAKMUR</div>
-        <div class="sub jawi" style="font-size:12pt;">ريكود ڤڠاجرن هارين (RPH) كافا — سيسي 2027</div>
+        <div class="sub jawi" style="font-size:12pt;">ريكود ڤڠاجرن هارين (RPH) كافا — سيسي <span class="sesi-tahun-sync">2027</span></div>
       </div>
       <div class="logo-box"><img id="logoJAKIM" src="logo_kafa_jakim.jpeg" class="logo-img" onerror="this.style.display='none'"></div>
     </div>
@@ -761,11 +811,15 @@
             <td style="width:42%; text-align:center; vertical-align:bottom;">
               <div class="sig-box-wrap">
                 <img id="f_sig_img" class="sig-preview-img" alt="Tandatangan Pentadbir">
+                <div class="no-print" id="sigQuickActions" style="margin:4px 0; display:none; justify-content:center; gap:6px;">
+                  <button type="button" class="btn-outline" style="padding:2px 8px; min-height:26px; font-size:0.72rem;" onclick="openSignatureModal()">Edit</button>
+                  <button type="button" class="btn-outline" style="padding:2px 8px; min-height:26px; font-size:0.72rem; color:#dc2626; border-color:#fca5a5;" onclick="deleteSignatureFromRPH()">Padam</button>
+                </div>
                 <div style="border-bottom:1px dotted #000; width:190px; margin:0 auto 4px;"></div>
               </div>
-              (عبد الله ڤاني بن عبد اللطيف)<br>
-              ڬورو بسر / كتوا ڬورو<br>
-              تاريخ: <span id="f_review_date">........................</span>
+              <span contenteditable="true" id="f_reviewer_name" onblur="saveReviewerProfile()" title="Klik untuk edit nama pentadbir" style="display:inline-block; min-width:120px;">(عبد الله ڤاني بن عبد اللطيف)</span><br>
+              <span contenteditable="true" id="f_reviewer_title" onblur="saveReviewerProfile()" title="Klik untuk edit jawatan pentadbir" style="display:inline-block; min-width:120px;">ڬورو بسر / كتوا ڬورو</span><br>
+              تاريخ: <span contenteditable="true" id="f_review_date">........................</span>
             </td>
           </tr>
         </tbody>
@@ -912,24 +966,74 @@ function getScheduleKey(tId, sess, day) {
   return `skss_sched_${tId}_${sess}_${day}`;
 }
 
+function parseStartMinutes(timeStr) {
+  if (!timeStr) return 9999;
+  const m = String(timeStr).match(/(\d{1,2})[.:](\d{2})/);
+  if (!m) return 9999;
+  let hh = parseInt(m[1], 10);
+  const mm = parseInt(m[2], 10);
+  if (hh >= 1 && hh <= 6 && !String(timeStr).includes("ڤاڬي")) hh += 12;
+  return hh * 60 + mm;
+}
+
+function sortSlotsByTime(slots) {
+  return [...slots].sort((a, b) => parseStartMinutes(a.time) - parseStartMinutes(b.time));
+}
+
+function autoGenerateDefaultSchedule(t, sess, day) {
+  const isPagi = (sess === "Sesi Pagi");
+  const defaultClass = (t.id === "idayu") ? (isPagi ? "1 حنفي" : "5 حنبلي") :
+                       (t.id === "haliah") ? (isPagi ? "1 شافعي" : "5 شافعي") :
+                       (t.id === "ain") ? "4 حنفي" :
+                       (t.id === "rohaizan") ? "5 حنفي" :
+                       (t.id === "jiha") ? "5 مالكي" :
+                       (t.id === "mira") ? "4 مالكي" :
+                       (t.id === "ida") ? "3 حنبلي" :
+                       (t.id === "aqilah") ? "4 شافعي" :
+                       (t.id === "husna") ? "4 حنبلي" : "1 حنفي";
+  if (isPagi) {
+    return [
+      { time: "8.00 - 9.00 ڤاڬي", cls: defaultClass, subj: "القرآن", topic: "تلاوة دان تجويد القرآن", obj: "موريد داڤت ممباچ ايات دڠن برتجويد دان لنچر.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع برڤاسڠن\n3. ڤنيلاين", bbm: "مصحف، كاد حروف" },
+      { time: "10.00 - 10.30 ڤاڬي", cls: defaultClass, subj: day === "Khamis" ? "ادب" : "عقيدة", topic: day === "Khamis" ? "ادب دان اخلاق إسلامية" : "تاجوق عقيدة", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ ڤلاجرن.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
+      { time: "10.30 - 11.00 ڤاڬي", cls: defaultClass, subj: day === "Selasa" ? "سيرة" : "عبادة", topic: day === "Selasa" ? "تاجوق سيرة" : "تاجوق عبادة", obj: "موريد داڤت مڠواساءي دان مڠعملكن علمو يڠ دڤلاجري.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
+    ];
+  } else {
+    const start1 = (day === "Isnin") ? "2.00 - 2.30 ڤتڠ" : "1.30 - 2.00 ڤتڠ";
+    const start2 = (day === "Isnin") ? "2.30 - 3.30 ڤتڠ" : "2.00 - 3.00 ڤتڠ";
+    const start3 = (day === "Isnin") ? "3.30 - 4.00 ڤتڠ" : "3.00 - 3.30 ڤتڠ";
+    const start4 = (day === "Isnin") ? "4.00 - 4.30 ڤتڠ" : "3.30 - 4.00 ڤتڠ";
+    return [
+      { time: start1, cls: defaultClass, subj: "عملي صلاة", topic: "عملي صلاة", obj: "موريد داڤت ملاكوكن ڤرڬرقن دان باچاءن صلاة دڠن بتول.", act: "1. تونجوق چارا ڬورو\n2. لاتيه توبي عملي\n3. ڤنيلاين", bbm: "تيكر صلاة، چارتا صلاة" },
+      { time: start2, cls: defaultClass, subj: "القرآن", topic: "تسميع دان كفهمن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "مصحف، كاد حروف" },
+      { time: start3, cls: defaultClass, subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.", act: "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن", bbm: "بوكو تيكس، لمبارن كرجا" },
+      { time: start4, cls: defaultClass, subj: "بهاس عرب", topic: "كوسا كات بهاس عرب", obj: "موريد داڤت مڽبوت دان ممهمي كوسا كات بهاس عرب.", act: "1. سيمولاسي ديالوك\n2. لاتيه توبي\n3. سوءال جواب", bbm: "كاد ايمبسن، بوكو تيكس" }
+    ];
+  }
+}
+
 function getTeacherDaySchedule(t, sess, day) {
+  let result = [];
   // 1. Semak templat jadual yang disimpan oleh guru/admin dalam localStorage
   try {
     const raw = localStorage.getItem(getScheduleKey(t.id, sess, day));
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) result = parsed;
     }
   } catch (e) {}
   // 2. Semak jadual terbina dalam mengikut sesi (jika ada)
-  if (t.schedule && t.schedule[sess] && Array.isArray(t.schedule[sess][day])) {
-    return t.schedule[sess][day];
+  if (!result.length && t.schedule && t.schedule[sess] && Array.isArray(t.schedule[sess][day])) {
+    result = t.schedule[sess][day];
   }
   // 3. Fallback kepada jadual asal guru (format lama: t.schedule[day])
-  if (t.schedule && Array.isArray(t.schedule[day])) {
-    return t.schedule[day];
+  if (!result.length && t.schedule && Array.isArray(t.schedule[day])) {
+    result = t.schedule[day];
   }
-  return [];
+  // 4. Jika masih kosong, jana auto jadual guru mengikut sesi & hari!
+  if (!result.length) {
+    result = autoGenerateDefaultSchedule(t, sess, day);
+  }
+  return sortSlotsByTime(result);
 }
 
 function openScheduleTemplateModal() {
@@ -1007,18 +1111,67 @@ function saveScheduleEditor() {
   alert("Templat jadual disimpan dan e-RPH telah disusun secara automatik!");
 }
 
+function getActiveSessionYear() {
+  try {
+    const saved = localStorage.getItem("skss_session_year");
+    if (saved && /^\d{4}$/.test(saved)) return parseInt(saved, 10);
+  } catch (e) {}
+  return 2027;
+}
+
+function applySessionYearUI(year) {
+  const y = String(year || 2027);
+  document.title = `Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi ${y} Online)`;
+  document.querySelectorAll(".sesi-tahun-sync").forEach(el => el.textContent = y);
+  const sel = document.getElementById("sessionYearSelect");
+  if (sel) {
+    if (!Array.from(sel.options).some(o => o.value === y)) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      sel.appendChild(opt);
+    }
+    sel.value = y;
+  }
+  const adm = document.getElementById("adminSessionYearInput");
+  if (adm) adm.value = y;
+}
+
+function changeSessionYear(newYear) {
+  const y = parseInt(newYear, 10);
+  if (!y || y < 2020 || y > 2050) {
+    alert("Sila masukkan tahun sesi yang sah (2020–2050).");
+    return;
+  }
+  try { localStorage.setItem("skss_session_year", String(y)); } catch (e) {}
+  applySessionYearUI(y);
+  autoFillSchedule(false);
+}
+
+function updateSessionYearFromAdmin() {
+  const val = document.getElementById("adminSessionYearInput").value.trim();
+  changeSessionYear(val);
+  alert("Sesi tahun dikemaskini kepada " + val + ".");
+}
+
 function getRPHKey(tId, week, day) {
+  const y = getActiveSessionYear();
+  const yPrefix = (y === 2027) ? "" : `Y${y}_`;
   const t = TEACHERS.find(x => x.id === tId);
   if (isTwoSessionTeacher(t)) {
     const sTag = (currentSession === "Sesi Petang") ? "PTG" : "PAGI";
-    return `${tId}_${sTag}_W${week}_${day}`;
+    return `${yPrefix}${tId}_${sTag}_W${week}_${day}`;
   }
-  return `${tId}_W${week}_${day}`;
+  return `${yPrefix}${tId}_W${week}_${day}`;
 }
 
 function computeDateForWeekDay(weekNum, dayName) {
-  // Asas Sesi 2027 (Kumpulan B): Isnin Minggu 1 = 4 Januari 2027
-  const base = new Date(2027, 0, 4);
+  const y = getActiveSessionYear();
+  // Cari hari Isnin pertama dalam bulan Januari tahun sesi berkenaan
+  const base = new Date(y, 0, 1);
+  while (base.getDay() !== 1) {
+    base.setDate(base.getDate() + 1);
+  }
   base.setDate(base.getDate() + (Math.max(1, parseInt(weekNum) || 1) - 1) * 7 + (DAY_OFFSET[dayName] || 0));
   return base.toISOString().split("T")[0];
 }
@@ -1123,11 +1276,23 @@ function applyRPT() {
   const idx = document.getElementById("rptSelect").value;
   if (idx === "") return;
   const r = RPT_BANK[parseInt(idx)];
-  const firstRow = document.querySelector("#slotsBody tr");
-  if (!firstRow) return;
-  const cells = firstRow.querySelectorAll("td");
-  cells[1].innerHTML = `<strong>مات ڤلاجرن:</strong> ${r.subj}<br><br><strong>تاجوق:</strong> ${r.topic}`;
-  cells[2].innerHTML = `<strong>اوبجيكتيف:</strong> ${r.obj}<br><br><strong>اكتيويتي:</strong><br>${r.act}<br><br><strong>BBM:</strong> ${r.bbm}`;
+  const target = document.getElementById("rptSlotTarget")?.value || "0";
+  const rows = Array.from(document.querySelectorAll("#slotsBody tr"));
+  if (!rows.length) return;
+  const applyToRow = (row) => {
+    const cells = row.querySelectorAll("td");
+    if (cells.length >= 3) {
+      cells[1].innerHTML = `<strong>مات ڤلاجرن:</strong> ${r.subj}<br><br><strong>تاجوق:</strong> ${r.topic}`;
+      cells[2].innerHTML = `<strong>اوبجيكتيف:</strong> ${r.obj}<br><br><strong>اكتيويتي:</strong><br>${r.act}<br><br><strong>BBM:</strong> ${r.bbm}`;
+    }
+  };
+  if (target === "ALL") {
+    rows.forEach(applyToRow);
+  } else {
+    const rIdx = parseInt(target, 10);
+    if (rows[rIdx]) applyToRow(rows[rIdx]);
+    else alert("Slot " + (rIdx + 1) + " tidak wujud pada jadual hari ini.");
+  }
 }
 
 function applyQuickRef() {
@@ -1159,6 +1324,8 @@ async function saveCurrentRPH(overrideStatus = null, overrideRevDate = null) {
     review_text: document.getElementById("f_review").innerHTML,
     status: overrideStatus || "Dihantar",
     reviewed_date: overrideRevDate || (isCoordMode ? getTodayMY() : ""),
+    reviewer_name: (document.getElementById("f_reviewer_name")?.textContent || "").trim(),
+    reviewer_title: (document.getElementById("f_reviewer_title")?.textContent || "").trim(),
     signature_data: currentSigDataUrl || (function(){ try { return localStorage.getItem("skss_pentadbir_sig") || ""; } catch(e){ return ""; } })()
   };
 
@@ -1471,6 +1638,7 @@ function restoreLogos() {
 });
 
 initWeekAndRPT();
+applySessionYearUI(getActiveSessionYear());
 syncTeacherDropdowns();
 restoreLogos();
 autoFillSchedule(false);
@@ -1535,6 +1703,7 @@ function applySigImgToBox(src) {
   if (!img || !src) return;
   img.src = src;
   img.style.display = "block";
+  toggleSigQuickActions(true);
 }
 
 function restoreSigPreview() {
@@ -1559,6 +1728,147 @@ function applySignatureToRPH() {
   document.getElementById("sigModal").style.display = "none";
 }
 
+
+// === PENAMBAHBAIKAN: EDIT NAMA PENTADBIR, EDIT/PADAM TANDATANGAN & REKOD SIMPANAN ===
+function saveReviewerProfile() {
+  const nEl = document.getElementById("f_reviewer_name");
+  const tEl = document.getElementById("f_reviewer_title");
+  try {
+    if (nEl) localStorage.setItem("skss_reviewer_name", nEl.textContent.trim());
+    if (tEl) localStorage.setItem("skss_reviewer_title", tEl.textContent.trim());
+  } catch (e) {}
+}
+
+function restoreReviewerProfile() {
+  const nEl = document.getElementById("f_reviewer_name");
+  const tEl = document.getElementById("f_reviewer_title");
+  try {
+    const n = localStorage.getItem("skss_reviewer_name");
+    const t = localStorage.getItem("skss_reviewer_title");
+    if (n && nEl) nEl.textContent = n;
+    if (t && tEl) tEl.textContent = t;
+  } catch (e) {}
+}
+
+function toggleSigQuickActions(show) {
+  const qa = document.getElementById("sigQuickActions");
+  if (qa) qa.style.display = show ? "flex" : "none";
+}
+
+function deleteSignatureFromRPH() {
+  if (!confirm("Padam tandatangan digital daripada e-RPH ini?")) return;
+  currentSigDataUrl = "";
+  sigHasStroke = false;
+  const img = document.getElementById("f_sig_img");
+  if (img) { img.removeAttribute("src"); img.style.display = "none"; }
+  toggleSigQuickActions(false);
+  try { localStorage.removeItem("skss_pentadbir_sig"); } catch (e) {}
+  // Kemaskini rekod semasa jika wujud
+  const tId = document.getElementById("teacherSelect").value;
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const key = getRPHKey(tId, week, day);
+  if (ONLINE_RECORDS[key]) {
+    ONLINE_RECORDS[key].signature_data = "";
+    try { localStorage.setItem("skss_rec_" + key, JSON.stringify(ONLINE_RECORDS[key])); } catch (e) {}
+  }
+  const canvas = document.getElementById("sigCanvas");
+  if (canvas) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  document.getElementById("sigModal").style.display = "none";
+}
+
+function getAllSavedRecordsMap() {
+  const map = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("skss_rec_")) {
+        const recKey = k.replace("skss_rec_", "");
+        try { map[recKey] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+      }
+    }
+  } catch (e) {}
+  Object.keys(ONLINE_RECORDS).forEach(k => {
+    if (ONLINE_RECORDS[k]) map[k] = ONLINE_RECORDS[k];
+  });
+  return map;
+}
+
+function openHistoryModal() {
+  document.getElementById("historyModal").style.display = "flex";
+  renderHistoryTable();
+}
+
+function renderHistoryTable() {
+  const tbody = document.getElementById("historyTableBody");
+  if (!tbody) return;
+  const q = (document.getElementById("historySearch")?.value || "").toLowerCase().trim();
+  const st = document.getElementById("historyFilterStatus")?.value || "ALL";
+  const allMap = getAllSavedRecordsMap();
+  const list = Object.keys(allMap).map(k => ({ key: k, ...allMap[k] })).filter(r => {
+    if (st !== "ALL" && (r.status || "Dihantar") !== st) return false;
+    if (!q) return true;
+    const hay = `${r.teacher_name || ""} ${r.session || ""} minggu ${r.week || ""} ${r.day || ""} ${r.date || ""} ${r.status || ""}`.toLowerCase();
+    return hay.includes(q);
+  }).sort((a, b) => (b.date || "").localeCompare(a.date || "") || (Number(b.week || 0) - Number(a.week || 0)));
+
+  tbody.innerHTML = "";
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:#64748b; padding:16px;">Tiada rekod simpanan dijumpai.</td></tr>`;
+    return;
+  }
+  list.forEach((r, idx) => {
+    const statusCls = r.status === "Disemak" ? "status-ok" : "status-sent";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td>${r.teacher_name || r.teacher_id || "-"}</td>
+      <td>${r.session || "-"}</td>
+      <td>Minggu ${r.week || "-"}</td>
+      <td>${r.day || "-"}</td>
+      <td>${r.date || "-"}</td>
+      <td><span class="status-pill ${statusCls}">${r.status || "Dihantar"}</span></td>
+      <td style="display:flex; gap:4px; flex-wrap:wrap;">
+        <button type="button" class="btn-primary" style="padding:3px 8px; min-height:28px; font-size:0.75rem;" onclick="loadSavedRecord('${r.key}')">Buka / Edit</button>
+        <button type="button" class="btn-outline" style="padding:3px 8px; min-height:28px; font-size:0.75rem; color:#dc2626; border-color:#fca5a5;" onclick="deleteSavedRecord('${r.key}')">Padam</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function loadSavedRecord(key) {
+  const allMap = getAllSavedRecordsMap();
+  const r = allMap[key];
+  if (!r) return;
+  if (r.teacher_id && TEACHERS.some(t => t.id === r.teacher_id)) {
+    document.getElementById("teacherSelect").value = r.teacher_id;
+  }
+  if (r.session) currentSession = r.session;
+  if (r.week) document.getElementById("weekInput").value = r.week;
+  if (r.day) document.getElementById("daySelect").value = r.day;
+  ONLINE_RECORDS[key] = r;
+  autoFillSchedule(false);
+  if (r.slots_html) document.getElementById("slotsBody").innerHTML = r.slots_html;
+  if (r.review_text) document.getElementById("f_review").innerHTML = r.review_text;
+  if (r.reviewed_date) document.getElementById("f_review_date").textContent = r.reviewed_date;
+  if (r.reviewer_name && document.getElementById("f_reviewer_name")) document.getElementById("f_reviewer_name").textContent = r.reviewer_name;
+  if (r.reviewer_title && document.getElementById("f_reviewer_title")) document.getElementById("f_reviewer_title").textContent = r.reviewer_title;
+  if (r.signature_data) {
+    currentSigDataUrl = r.signature_data;
+    applySigImgToBox(r.signature_data);
+  }
+  document.getElementById("historyModal").style.display = "none";
+}
+
+function deleteSavedRecord(key) {
+  if (!confirm("Padam rekod e-RPH ini daripada simpanan?")) return;
+  delete ONLINE_RECORDS[key];
+  try { localStorage.removeItem("skss_rec_" + key); } catch (e) {}
+  renderHistoryTable();
+}
+
+restoreReviewerProfile();
 </script>
 </body>
 </html>
