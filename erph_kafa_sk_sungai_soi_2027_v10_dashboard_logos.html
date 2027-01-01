@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ms" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi 2027 Online)</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --dark: #0f172a;
+    --gold: #d97706;
+    --green: #059669;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #cbd5e1;
+    --text: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+  .jawi { font-family: 'Noto Naskh Arabic', 'Amiri', serif; direction: rtl; text-align: right; line-height: 1.85; }
+
+  .toolbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 4px solid var(--gold);
+  }
+  .toolbar h1 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+  .toolbar p { margin: 2px 0 0; font-size: 0.78rem; color: #e2e8f0; }
+  .user-badge { font-size: 0.8rem; background: rgba(255,255,255,0.16); padding: 6px 10px; border-radius: 6px; }
+  .sync-pill { font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 700; }
+  .sync-ok { background: #dcfce7; color: #166534; }
+
+  .controls {
+    max-width: 1120px; margin: 14px auto; padding: 14px 16px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+  }
+  .controls label { display: block; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  .controls select, .controls input { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.86rem; }
+  .btn-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+  button { padding: 8px 13px; border: none; border-radius: 6px; font-weight: 600; font-size: 0.83rem; cursor: pointer; }
+  button:hover { opacity: 0.92; }
+  .btn-primary { background: #1e3a8a; color: #fff; }
+  .btn-gold { background: #d97706; color: #fff; }
+  .btn-green { background: #059669; color: #fff; }
+  .btn-dark { background: #0f172a; color: #fff; }
+  .btn-outline { background: #fff; color: #1e293b; border: 1px solid #94a3b8; }
+
+  .rpt-bar {
+    grid-column: 1 / -1; background: #eff6ff; border: 1px dashed #60a5fa;
+    border-radius: 8px; padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  }
+  .logo-controls {
+    grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 8px 12px;
+    background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 6px; font-size: 0.8rem; align-items: center;
+  }
+
+  .coord-banner {
+    max-width: 1120px; margin: 12px auto 0; padding: 12px 16px;
+    background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+    color: #fff; border-radius: 10px; display: none; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .coord-banner h4 { margin: 0; font-size: 0.95rem; }
+  .coord-banner p { margin: 2px 0 0; font-size: 0.78rem; color: #d1fae5; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; text-align: center; }
+  .stat-card .num { font-size: 1.4rem; font-weight: 800; color: #0f172a; }
+  .stat-card .lbl { font-size: 0.75rem; color: #475569; }
+
+  .paper {
+    width: 210mm; min-height: 297mm; margin: 16px auto 30px; padding: 11mm;
+    background: #fff; color: #000; box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    page-break-after: always;
+  }
+  .paper:last-child { page-break-after: auto; }
+  .rph-header-wrap {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 10px;
+  }
+  .logo-box { width: 74px; height: 74px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .logo-img { max-width: 74px; max-height: 74px; object-fit: contain; }
+  .rph-header-center { flex: 1; text-align: center; }
+  .rph-header-center h2 { margin: 0; font-size: 15pt; font-family: 'Noto Naskh Arabic', 'Amiri', serif; }
+  .rph-header-center .sub { margin: 2px 0; font-size: 9.5pt; font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; direction: rtl; }
+  th, td { border: 1px solid #000; padding: 6px 8px; vertical-align: top; font-size: 10.8pt; }
+  th { background: #e5e7eb; font-weight: 700; text-align: center; font-family: 'Noto Naskh Arabic', 'Amiri', serif; }
+  .info-table td.lbl { background: #f3f4f6; font-weight: 700; width: 16%; text-align: right; }
+  .slot-area { min-height: 92px; }
+  .review-box { margin-top: 10px; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.78);
+    display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 14px;
+  }
+  .modal-card {
+    background: #fff; width: 100%; max-width: 440px; border-radius: 12px; padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3); border-top: 5px solid var(--gold);
+  }
+  .modal-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .modal-card p { margin: 0 0 12px; font-size: 0.83rem; color: #475569; }
+  .modal-card label { display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 4px; }
+  .modal-card select, .modal-card input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.9rem; margin-bottom: 10px; }
+  .err-msg { color: #dc2626; font-size: 0.8rem; font-weight: 600; margin-bottom: 8px; display: none; }
+
+  .admin-panel {
+    max-width: 1120px; margin: 12px auto; padding: 16px; background: #fff;
+    border: 2px solid var(--primary); border-radius: 10px; display: none;
+  }
+  .admin-table { width: 100%; border-collapse: collapse; direction: ltr !important; font-size: 0.84rem; }
+  .admin-table th, .admin-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+  .admin-table th { background: #f1f5f9; font-family: 'Inter', sans-serif !important; }
+  .status-pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
+  .status-ok { background: #dcfce7; color: #166534; }
+  .status-sent { background: #dbeafe; color: #1e40af; }
+  .status-wait { background: #fef3c7; color: #92400e; }
+
+  @media print {
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .paper { margin: 0; padding: 7mm; box-shadow: none; width: 100%; min-height: auto; }
+    @page { size: A4 portrait; margin: 5mm; }
+  }
+
+  /* === RESPONSIVE MOBILE & DESKTOP ENHANCEMENTS === */
+  html { -webkit-text-size-adjust: 100%; }
+  body { overflow-x: hidden; }
+
+  /* Scroll wrapper for A4 paper & tables on small screens */
+  #printContainer {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 10px 24px;
+  }
+
+  /* Better touch targets on desktop & mobile */
+  button, select, input {
+    min-height: 40px;
+  }
+
+  /* Tablet / Medium screens */
+  @media (max-width: 1024px) {
+    .controls, .coord-banner, .admin-panel {
+      margin-left: 12px;
+      margin-right: 12px;
+    }
+    .paper {
+      width: 100%;
+      min-height: auto;
+      padding: 16px;
+      margin: 12px auto;
+    }
+  }
+
+  /* Mobile screens (iOS & Android) */
+  @media (max-width: 768px) {
+    .toolbar {
+      padding: 12px 14px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .toolbar h1 { font-size: 1rem; }
+    .toolbar p { font-size: 0.74rem; }
+    .toolbar > div:last-child {
+      width: 100%;
+      justify-content: flex-start;
+    }
+
+    .controls {
+      margin: 10px 10px;
+      padding: 12px;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .rpt-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .rpt-bar select, .rpt-bar button {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    .rpt-bar span[style*="margin-left:auto"] {
+      margin-left: 0 !important;
+      margin-top: 6px;
+    }
+    .logo-controls {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .logo-controls input[type="file"] {
+      width: 100% !important;
+      font-size: 0.8rem;
+    }
+    .btn-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .btn-bar button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    .coord-banner {
+      margin: 10px;
+      padding: 12px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .coord-banner > div:last-child {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .coord-banner > div:last-child .sync-pill {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+
+    /* Responsive A4 paper preview on phone */
+    .paper {
+      width: 100%;
+      min-height: auto;
+      padding: 12px 10px;
+      margin: 8px auto 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .rph-header-wrap {
+      gap: 8px;
+    }
+    .logo-box {
+      width: 48px;
+      height: 48px;
+    }
+    .logo-img {
+      max-width: 48px;
+      max-height: 48px;
+    }
+    .rph-header-center h2 {
+      font-size: 11.5pt;
+      line-height: 1.4;
+    }
+    .rph-header-center .sub {
+      font-size: 7.5pt;
+    }
+
+    /* Allow smooth horizontal scroll for RPH tables inside phone */
+    .paper table {
+      min-width: 560px;
+    }
+    th, td {
+      font-size: 9.8pt;
+      padding: 5px 6px;
+    }
+    .paper .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-card {
+      padding: 18px 14px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .admin-panel {
+      margin: 10px;
+      padding: 12px;
+    }
+    .admin-table {
+      min-width: 520px;
+    }
+  }
+
+  /* Restore crisp A4 portrait layout when printing even from mobile */
+  @media print {
+    #printContainer {
+      overflow: visible !important;
+      padding: 0 !important;
+    }
+    .paper {
+      width: 210mm !important;
+      min-height: auto !important;
+      padding: 7mm !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+    }
+    .paper table {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    .rph-header-center h2 { font-size: 15pt !important; }
+    .rph-header-center .sub { font-size: 9.5pt !important; }
+    .logo-box, .logo-img { width: 74px !important; height: 74px !important; max-width: 74px !important; max-height: 74px !important; }
+    th, td { font-size: 10.5pt !important; }
+  }
+
+
+  /* === DASHBOARD LOGO STYLES === */
+  .dash-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .dash-logos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .dash-logo-img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 3px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  }
+  .modal-logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .modal-logo-img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid #e2e8f0;
+  }
+  @media (max-width: 768px) {
+    .dash-logo-img {
+      width: 40px;
+      height: 40px;
+    }
+    .modal-logo-img {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- MODAL LOG MASUK GURU -->
+<div class="modal-overlay no-print" id="loginModal">
+  <div class="modal-card">
+    <div class="modal-logos">
+      <img src="logo_kafa_sk_soi.png" alt="Logo SK Sungai Soi" class="modal-logo-img logo-skss-sync" onerror="this.style.display='none'">
+      <img src="logo_kafa_jakim.jpeg" alt="Logo KAFA JAKIM" class="modal-logo-img logo-jakim-sync" onerror="this.style.display='none'">
+    </div>
+    <h2 style="text-align:center;">Log Masuk e-RPH KAFA SK Sungai Soi</h2>
+    <p>Pilih nama guru daripada senarai dan masukkan kod akses khas (4 digit).</p>
+    <label for="loginTeacher">Nama Guru</label>
+    <select id="loginTeacher"></select>
+    <label for="loginPin">Kod Akses (4 Digit)</label>
+    <input type="password" id="loginPin" placeholder="Masukkan kod akses..." inputmode="numeric">
+    <div class="err-msg" id="loginErr">Kod akses tidak sah. Sila cuba semula.</div>
+    <button class="btn-primary" style="width:100%; padding:10px; margin-bottom:10px;" onclick="attemptLogin()">Masuk ke Sistem e-RPH</button>
+    <button class="btn-green" style="width:100%; padding:8px; margin-bottom:8px;" onclick="openCoordModal()">Akses Khas Guru Penyelaras (Semak e-RPH)</button>
+    <button class="btn-outline" style="width:100%; padding:7px; font-size:0.78rem;" onclick="openAdminModal()">Akses Khas Admin (Urus Guru, Kod & Sheet)</button>
+  </div>
+</div>
+
+<!-- MODAL PENYELARAS -->
+<div class="modal-overlay no-print" id="coordLoginModal" style="display:none;">
+  <div class="modal-card" style="border-top-color:var(--green);">
+    <h2>Akses Khas Guru Penyelaras</h2>
+    <p>Masukkan kod penyelaras untuk menyemak dan mengesahkan e-RPH semua guru secara atas talian.</p>
+    <label for="coordPinInput">Kod Akses Penyelaras</label>
+    <input type="password" id="coordPinInput" placeholder="Masukkan kod penyelaras..." inputmode="numeric">
+    <div class="err-msg" id="coordErr">Kod penyelaras tidak sah.</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-green" style="flex:1;" onclick="verifyCoord()">Masuk Mod Semakan</button>
+      <button class="btn-outline" onclick="document.getElementById('coordLoginModal').style.display='none'">Batal</button>
+    </div>
+    <p style="margin-top:8px; font-size:0.73rem; color:#64748b;">Kod lalai: <strong>8888</strong></p>
+  </div>
+</div>
+
+<!-- MODAL ADMIN -->
+<div class="modal-overlay no-print" id="adminLoginModal" style="display:none;">
+  <div class="modal-card">
+    <h2>Akses Khas Admin / Ketua Guru</h2>
+    <p>Urus senarai guru, tukar kata laluan, dan tetapkan sambungan Google Apps Script (/exec).</p>
+    <label for="adminPinInput">Kod Akses Admin</label>
+    <input type="password" id="adminPinInput" placeholder="Masukkan kod admin...">
+    <div class="err-msg" id="adminErr">Kod admin tidak sah.</div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" style="flex:1;" onclick="verifyAdmin()">Masuk Admin</button>
+      <button class="btn-outline" onclick="document.getElementById('adminLoginModal').style.display='none'">Batal</button>
+    </div>
+    <p style="margin-top:8px; font-size:0.73rem; color:#64748b;">Kod lalai: <strong>9999</strong></p>
+  </div>
+</div>
+
+<!-- MODAL STATUS SEMAKAN PENYELARAS -->
+<div class="modal-overlay no-print" id="coordOverviewModal" style="display:none;">
+  <div class="modal-card" style="max-width:780px; border-top-color:var(--green);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="logo_kafa_sk_soi.png" alt="Logo SK Sungai Soi" class="modal-logo-img logo-skss-sync" style="width:42px;height:42px;" onerror="this.style.display='none'">
+        <img src="logo_kafa_jakim.jpeg" alt="Logo KAFA JAKIM" class="modal-logo-img logo-jakim-sync" style="width:42px;height:42px;" onerror="this.style.display='none'">
+        <h2 style="margin:0;">Dashboard Semakan e-RPH Guru</h2>
+      </div>
+      <button class="btn-outline" onclick="document.getElementById('coordOverviewModal').style.display='none'">Tutup</button>
+    </div>
+    <div class="stat-row" id="coordStats"></div>
+    <div style="max-height:52vh; overflow-y:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr><th>#</th><th>Nama Guru</th><th>Status</th><th>Tindakan</th></tr>
+        </thead>
+        <tbody id="coordOverviewBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- BANNER PENYELARAS -->
+<div class="coord-banner no-print" id="coordBanner">
+  <div>
+    <h4>Mod Semakan Guru Penyelaras (Aktif)</h4>
+    <p>Pilih guru untuk menyemak e-RPH, memberi ulasan, dan mengesahkan semakan terus ke Google Sheet.</p>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <span class="sync-pill" id="coordStatusText">Status: Belum Disemak</span>
+    <button class="btn-gold" onclick="approveCurrentRPH()">Sahkan & Simpan Semakan</button>
+    <button class="btn-outline" style="color:#065f46;" onclick="openCoordOverview()">Dashboard & Status</button>
+    <button class="btn-outline" onclick="exitCoordMode()">Keluar</button>
+  </div>
+</div>
+
+<!-- PANEL ADMIN -->
+<div class="admin-panel no-print" id="adminPanel">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <h3 style="margin:0; color:var(--primary);">Panel Admin — SK Sungai Soi (Google Sheet Bersepadu)</h3>
+    <button class="btn-outline" onclick="document.getElementById('adminPanel').style.display='none'">Tutup Panel</button>
+  </div>
+  <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:12px; margin-bottom:12px;">
+    <strong style="font-size:0.85rem;">Sambungan Google Sheet: ERPH ONLINE MASTER SOI 2027</strong>
+    <div style="font-size:0.78rem; color:#1e3a8a; margin:4px 0 8px;">
+      ID Sheet: <code>18a3Fd9cOKmA9RrAOEmKfSxxW9R0gypw5AP0IA1rFpnw</code> •
+      <a href="https://docs.google.com/spreadsheets/d/18a3Fd9cOKmA9RrAOEmKfSxxW9R0gypw5AP0IA1rFpnw/edit" target="_blank">Buka Google Sheet</a>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="text" id="gasUrlInput" placeholder="Tampal URL Web App Apps Script (https://script.google.com/macros/s/.../exec)" style="flex:1; min-width:260px; padding:8px; border:1px solid #94a3b8; border-radius:6px;">
+      <button class="btn-primary" onclick="saveGasUrl()">Simpan URL & Segerak</button>
+      <button class="btn-green" onclick="syncFromSheet()">Tarik Data Terkini</button>
+    </div>
+  </div>
+  <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin-bottom:12px;">
+    <strong style="font-size:0.85rem;">Tambah Guru Baharu</strong>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px; margin-top:8px;">
+      <input type="text" id="newTeacherName" placeholder="Nama Penuh (Rumi)" style="padding:7px; border:1px solid #cbd5e1; border-radius:6px;">
+      <input type="text" id="newTeacherJawi" placeholder="Nama Jawi" dir="rtl" style="padding:7px; border:1px solid #cbd5e1; border-radius:6px;">
+      <input type="text" id="newTeacherPin" placeholder="Kod Akses (4 digit)" style="padding:7px; border:1px solid #cbd5e1; border-radius:6px;">
+      <button class="btn-primary" onclick="addNewTeacher()">+ Tambah Guru</button>
+    </div>
+  </div>
+  <div style="display:flex; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="text" id="newAdminPin" placeholder="Kod admin baharu" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:150px;">
+      <button class="btn-gold" onclick="updateAdminPin()">Tukar Kod Admin</button>
+    </div>
+    <div style="display:flex; gap:6px; align-items:center;">
+      <input type="text" id="newCoordPin" placeholder="Kod penyelaras baharu" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; width:170px;">
+      <button class="btn-green" onclick="updateCoordPin()">Tukar Kod Penyelaras</button>
+    </div>
+  </div>
+  <div style="overflow-x:auto;">
+    <table class="admin-table">
+      <thead><tr><th>#</th><th>Nama Guru</th><th>Jawi</th><th>Kod Akses</th><th>Tindakan</th></tr></thead>
+      <tbody id="adminTeacherTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar no-print">
+  <div class="dash-brand">
+    <div class="dash-logos">
+      <img src="logo_kafa_sk_soi.png" alt="Logo SK Sungai Soi" class="dash-logo-img logo-skss-sync" onerror="this.style.display='none'">
+      <img src="logo_kafa_jakim.jpeg" alt="Logo KAFA JAKIM" class="dash-logo-img logo-jakim-sync" onerror="this.style.display='none'">
+    </div>
+    <div>
+      <h1>Sistem e-RPH KAFA Rasmi — SK Sungai Soi (Sesi 2027)</h1>
+      <p>Edisi Atas Talian • Bersepadu Google Sheet ERPH ONLINE MASTER SOI 2027</p>
+    </div>
+  </div>
+  <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+    <span class="sync-pill" id="syncStatus">Mod Luar Talian / Local</span>
+    <span class="user-badge" id="userBadge">Belum Log Masuk</span>
+    <button class="btn-green" onclick="openCoordModal()">Penyelaras</button>
+    <button class="btn-gold" onclick="openAdminModal()">Admin</button>
+    <button class="btn-outline" onclick="logoutUser()">Tukar Guru</button>
+  </div>
+</div>
+
+<!-- KAWALAN UTAMA -->
+<div class="controls no-print">
+  <div>
+    <label for="teacherSelect">Guru</label>
+    <select id="teacherSelect"></select>
+  </div>
+  <div>
+    <label for="weekInput">Minggu Persekolahan (1–42)</label>
+    <select id="weekInput"></select>
+  </div>
+  <div>
+    <label for="daySelect">Hari PdPc</label>
+    <select id="daySelect">
+      <option value="Isnin">Isnin (إثنين)</option>
+      <option value="Selasa">Selasa (ثلاث)</option>
+      <option value="Khamis">Khamis (خميس) — Kotak Semakan</option>
+    </select>
+  </div>
+  <div>
+    <label for="dateInput">Tarikh (Auto-Kira 2027)</label>
+    <input type="date" id="dateInput">
+  </div>
+
+  <!-- BANK RPT & REFLEKSI PANTAS -->
+  <div class="rpt-bar">
+    <strong style="font-size:0.8rem; color:#1e3a8a;">Bank RPT Jawi:</strong>
+    <select id="rptSelect" style="width:auto; min-width:220px;">
+      <option value="">— Pilih Tajuk RPT (Auto-Isi Slot 1) —</option>
+    </select>
+    <button class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="applyRPT()">Masukkan ke Slot 1</button>
+    <span style="margin-left:auto; font-size:0.78rem; font-weight:600; color:#1e3a8a;">Refleksi Pantas:</span>
+    <select id="quickRefSelect" style="width:auto;">
+      <option value="___ / ___ موريد منچاڤاي اوبجيكتيف ڤمبلاجرن.">Mencapai objektif</option>
+      <option value="___ / ___ موريد منچاڤاي اوبجيكتيف، باقي ڤرلو بيمبيڠن.">Perlu bimbingan</option>
+      <option value="ڤدڤچ دتڠڬوهكن كران ڤروڬرم سكوله / چوتي.">PdPc ditangguhkan</option>
+    </select>
+    <button class="btn-outline" style="padding:6px 10px; font-size:0.78rem;" onclick="applyQuickRef()">Isi Refleksi</button>
+  </div>
+
+  <div class="logo-controls">
+    <strong>Logo Rasmi:</strong>
+    <label style="margin:0;">Logo SK Sungai Soi (Kiri): <input type="file" accept="image/*" onchange="loadLogo(this,'logoSKSS','skss_logo_b64')" style="width:auto;"></label>
+    <label style="margin:0;">Logo KAFA JAKIM (Kanan): <input type="file" accept="image/*" onchange="loadLogo(this,'logoJAKIM','jakim_logo_b64')" style="width:auto;"></label>
+  </div>
+
+  <div class="btn-bar">
+    <button class="btn-primary" onclick="autoFillSchedule(true)">Set Semula Templat Jadual</button>
+    <button class="btn-gold" onclick="saveCurrentRPH()">Simpan & Hantar (Online/Local)</button>
+    <button class="btn-dark" onclick="window.print()">Cetak Hari Ini (A4)</button>
+    <button class="btn-green" onclick="printFullWeek()">Cetak 1 Minggu Sekaligus (Isnin–Khamis)</button>
+    <button class="btn-outline" onclick="exportJSON()">Eksport JSON</button>
+  </div>
+</div>
+
+<!-- KAWASAN CETAKAN -->
+<div id="printContainer">
+  <div class="paper" id="printArea">
+    <div class="rph-header-wrap">
+      <div class="logo-box"><img id="logoSKSS" src="logo_kafa_sk_soi.png" class="logo-img" onerror="this.style.display='none'"></div>
+      <div class="rph-header-center">
+        <h2>سكوله كبڠساءن سوڠاي سوي، كوانتن، ڤهڠ</h2>
+        <div class="sub">SEKOLAH KEBANGSAAN SUNGAI SOI — 26060 KUANTAN, PAHANG DARUL MAKMUR</div>
+        <div class="sub jawi" style="font-size:12pt;">ريكود ڤڠاجرن هارين (RPH) كافا — سيسي 2027</div>
+      </div>
+      <div class="logo-box"><img id="logoJAKIM" src="logo_kafa_jakim.jpeg" class="logo-img" onerror="this.style.display='none'"></div>
+    </div>
+
+    <div class="table-scroll"><table class="info-table jawi">
+      <tr>
+        <td class="lbl">نام ڬورو</td>
+        <td style="width:38%;" contenteditable="true" id="f_teacher"></td>
+        <td class="lbl">ميڠڬو</td>
+        <td style="width:18%;" contenteditable="true" id="f_week"></td>
+      </tr>
+      <tr>
+        <td class="lbl">هاري</td>
+        <td contenteditable="true" id="f_day"></td>
+        <td class="lbl">تاريخ</td>
+        <td contenteditable="true" id="f_date"></td>
+      </tr>
+    </table>
+
+    <table class="jawi">
+      <thead>
+        <tr>
+          <th style="width:18%;">ماس / كلس</th>
+          <th style="width:22%;">مات ڤلاجرن / تاجوق</th>
+          <th style="width:42%;">ستندرد ڤمبلاجرن / اوبجيكتيف / اكتيويتي</th>
+          <th style="width:18%;">ريفليكسي / چاتتن</th>
+        </tr>
+      </thead>
+      <tbody id="slotsBody"></tbody>
+    </table>
+
+    </div><div class="review-box" id="reviewBox" style="display:none;">
+      <table class="jawi">
+        <thead><tr><th colspan="2">اولسن / سيمقن ڤينتدبير (ميڠڬوان — هاري خميس)</th></tr></thead>
+        <tbody>
+          <tr>
+            <td style="width:58%; height:90px;" contenteditable="true" id="f_review"><strong>اولسن:</strong><br><br><br></td>
+            <td style="width:42%; text-align:center; vertical-align:bottom;">
+              ...............................................<br>
+              (عبد الله ڤاني بن عبد اللطيف)<br>
+              ڬورو بسر / كتوا ڬورو<br>
+              تاريخ: <span id="f_review_date">........................</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- KAWASAN CETAKAN 1 MINGGU (TERSEMBUNYI SEHINGGA DICETAK) -->
+<div id="weekPrintArea" style="display:none;"></div>
+
+<script>
+const SHEET_ID = "18a3Fd9cOKmA9RrAOEmKfSxxW9R0gypw5AP0IA1rFpnw";
+const DEFAULT_ADMIN_PIN = "9999";
+const DEFAULT_COORD_PIN = "8888";
+let isCoordMode = false;
+let ONLINE_RECORDS = {};
+
+const TEACHERS = [
+  {
+    id: "asmaa", pin: "5398", name: "Asmaa binti Shafie", jawi: "أسماء بنت شافعي", session: "Sesi Pagi",
+    schedule: {
+      Isnin: [
+        { time: "8.00 - 9.00 ڤاڬي", cls: "2 شافعي", subj: "القرآن (تسميع)", topic: "تسميع باچاءن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "القرآن، كاد حروف" },
+        { time: "10.00 - 10.30 ڤاڬي", cls: "2 شافعي", subj: "عقيدة", topic: "تاجوق عقيدة تاهون 2", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
+        { time: "10.30 - 11.00 ڤاڬي", cls: "2 شافعي", subj: "عبادة", topic: "تاجوق عبادة تاهون 2", obj: "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
+      ],
+      Selasa: [
+        { time: "8.00 - 9.00 ڤاڬي", cls: "2 شافعي", subj: "القرآن (كفهمن)", topic: "كفهمن ايات القرآن", obj: "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.", act: "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
+        { time: "10.00 - 10.30 ڤاڬي", cls: "2 شافعي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن دان مڠعملكن ادب يڠ بتول.", act: "1. ڤربينچڠن\n2. سيمولاسي\n3. روموسن", bbm: "بوكو تيكس، لمبارن كرجا" },
+        { time: "10.30 - 11.00 ڤاڬي", cls: "1 حنفي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن 3 ادب دڠن بتول.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "بوكو تيكس" }
+      ],
+      Khamis: [
+        { time: "8.00 - 9.00 ڤاڬي", cls: "2 شافعي", subj: "القرآن (حفظن)", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر.", act: "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع", bbm: "مصحف، اوديو" },
+        { time: "10.00 - 10.30 ڤاڬي", cls: "1 شافعي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڠعملكن ادب هارين.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "لمبارن كرجا" },
+        { time: "10.30 - 11.00 ڤاڬي", cls: "2 حنفي", subj: "ادب", topic: "ادب دان اخلاق إسلامية", obj: "موريد داڤت مڽاتكن دان مڠعملكن ادب دڠن بتول.", act: "1. ڤربينچڠن\n2. لاتيه توبي\n3. كويز", bbm: "بوكو تيكس، كاد ڬمبر" }
+      ]
+    }
+  },
+  { id: "ain", pin: "0286", name: "Ain Nadhirah binti Rosdi", jawi: "عين نديره بنت رشدي", session: "Sesi Petang", schedule: {} },
+  { id: "idayu", pin: "5812", name: "Nor Idayu binti Musa", jawi: "نور إيدايو بنت موسى", session: "Sesi Pagi / Petang", schedule: {} },
+  { id: "haliah", pin: "0284", name: "Haliah Umirah binti Hamiludin", jawi: "حالية أميرة بنت حميل الدين", session: "Sesi Pagi / Petang", schedule: {} },
+  { id: "rohaizan", pin: "5204", name: "Rohaizan binti Zainuddin", jawi: "روهايزن بنت زين الدين", session: "Sesi Petang", schedule: {} },
+  { id: "jiha", pin: "5590", name: "Nurul Najihah binti Mt Azizi", jawi: "نور ال نجيحة بنت مت عزيزي", session: "Sesi Petang", schedule: {} },
+  { id: "mira", pin: "5956", name: "Mazzaitul 'Amirah binti Mohd Nazri", jawi: "مزيتول أميرة بنت محمد نظري", session: "Sesi Petang", schedule: {} },
+  { id: "ida", pin: "5278", name: "Norida binti Ismail", jawi: "نوريدا بنت إسماعيل", session: "Sesi Petang", schedule: {} },
+  {
+    id: "farah", pin: "5510", name: "Farah Wahidah binti Abdul Razak", jawi: "فرح وحيدة بنت عبد الرزاق", session: "Sesi Pagi / Petang",
+    schedule: {
+      Isnin: [
+        { time: "8.00 - 9.00 ڤاڬي", cls: "1 شافعي", subj: "القرآن (تسميع)", topic: "تسميع باچاءن القرآن", obj: "موريد داڤت ممباچ ايات دڠن تجويد يڠ بتول.", act: "1. باچاءن چونتوه ڬورو\n2. تسميع بركومڤولن\n3. ڤنيلاين", bbm: "القرآن، كاد حروف" },
+        { time: "10.00 - 10.30 ڤاڬي", cls: "1 شافعي", subj: "عقيدة", topic: "تاجوق عقيدة تاهون 1", obj: "موريد داڤت ممهمي دان مڽاتكن ايسي ڤنتيڠ عقيدة.", act: "1. ڤنرڠن ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، لمبارن كرجا" },
+        { time: "10.30 - 11.00 ڤاڬي", cls: "1 شافعي", subj: "عبادة", topic: "تاجوق عبادة تاهون 1", obj: "موريد داڤت ممهمي دان مڠعملكن تاتاكارا عبادة.", act: "1. تونجوق چارا\n2. لاتيه توبي\n3. سوءال جواب", bbm: "بوكو تيكس، بوكو اكتيويتي" }
+      ],
+      Selasa: [
+        { time: "8.00 - 9.00 ڤاڬي", cls: "1 شافعي", subj: "القرآن (كفهمن)", topic: "كفهمن ايات القرآن", obj: "موريد داڤت ممهمي مقصود دان ڤڠاجرن ايات.", act: "1. باچاءن براولڠ\n2. ڤنرڠن مقصود ايات\n3. سوءال جواب", bbm: "مصحف، بوكو تيكس" },
+        { time: "10.00 - 10.30 ڤاڬي", cls: "2 حنفي", subj: "سيرة", topic: "تاجوق سيرة تاهون 2", obj: "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.", act: "1. ڤرچريتاان ڬورو\n2. ڤربينچڠن\n3. لاتيهن", bbm: "بوكو تيكس، كاد ڬمبر" },
+        { time: "10.30 - 11.00 ڤاڬي", cls: "1 شافعي", subj: "سيرة", topic: "تاجوق سيرة تاهون 1", obj: "موريد داڤت مڠنل دان مڽاتكن كيسه سيرة.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "بوكو تيكس" }
+      ],
+      Khamis: [
+        { time: "8.00 - 9.00 ڤاڬي", cls: "1 شافعي", subj: "القرآن (حفظن)", topic: "حفظن سورة ڤنديك", obj: "موريد داڤت مڠحفظ ايات دڠن لنچر.", act: "1. باچاءن براولڠ\n2. حفظن برڤاسڠن\n3. تسميع", bbm: "مصحف، اوديو" },
+        { time: "10.00 - 10.30 ڤاڬي", cls: "1 حنفي", subj: "سيرة", topic: "تاجوق سيرة تاهون 1", obj: "موريد داڤت مڠنل دان مڽاتكن كيسه سيرة.", act: "1. چريتا ڤنديك\n2. سوءال جواب\n3. لاتيهن", bbm: "لمبارن كرجا" },
+        { time: "10.30 - 11.00 ڤاڬي", cls: "2 شافعي", subj: "سيرة", topic: "تاجوق سيرة تاهون 2", obj: "موريد داڤت مڽاتكن ڤريستيوا ڤنتيڠ سيرة.", act: "1. ڤربينچڠن\n2. لاتيه توبي\n3. كويز", bbm: "بوكو تيكس، كاد ڬمبر" }
+      ]
+    }
+  },
+  { id: "aqilah", pin: "0628", name: "Nur Ain Aqila binti Mohd Jizat", jawi: "نور عين عقيلة بنت محمد جيزت", session: "Sesi Petang", schedule: {} },
+  { id: "husna", pin: "5420", name: "Nurulhusna Farhana binti Mohd Amzan", jawi: "نورالحسنى فرحان بنت محمد أمزان", session: "Sesi Petang", schedule: {} }
+];
+
+const RPT_BANK = [
+  { label: "Al-Quran: Bacaan & Tajwid Surah Al-Fatihah", subj: "القرآن", topic: "تلاوة دان تجويد سورة الفاتحة", obj: "موريد داڤت ممباچ سورة الفاتحة دڠن برتجويد دان لنچر.", act: "1. باچاءن چونتوه ڬورو<br>2. تسميع برڤاسڠن<br>3. ڤنيلاين", bbm: "مصحف، اوديو" },
+  { label: "Aqidah: Rukun Iman & Beriman kepada Allah", subj: "عقيدة", topic: "روكون إيمان دان برإيمان كڤد الله", obj: "موريد داڤت مڽاتكن 6 روكون إيمان دڠن بتول.", act: "1. ڤنرڠن ڬورو<br>2. سوءال جواب<br>3. لاتيهن برتوليس", bbm: "بوكو تيكس، لمبارن كرجا" },
+  { label: "Ibadah: Bersuci & Jenis-Jenis Air", subj: "عبادة", topic: "برسوچي دان جنيس-جنيس أير", obj: "موريد داڤت ممبيزاكن أير مطلق دان أير نجس.", act: "1. تونجوق چارا<br>2. ڤربينچڠن<br>3. كويز ريڠكس", bbm: "بوكو تيكس، كاد ڬمبر" },
+  { label: "Adab: Adab Terhadap Ibu Bapa & Guru", subj: "ادب", topic: "ادب ترهادڤ ايبو باڤ دان ڬورو", obj: "موريد داڤت مڽنارايكن 3 ادب دڠن ايبو باڤ دان ڬورو.", act: "1. چريتا ڤنديك<br>2. سيمولاسي<br>3. روموسن", bbm: "بوكو تيكس" },
+  { label: "Sirah: Kelahiran Nabi Muhammad SAW", subj: "سيرة", topic: "كلاهيرن نبي محمد صلى الله عليه وسلم", obj: "موريد داڤت مڽاتكن تاريخ دان تمڤت كلاهيرن رسول الله.", act: "1. ڤرچريتاان ڬورو<br>2. سوءال جواب<br>3. لاتيهن", bbm: "كاد ڬمبر، بوكو اكتيويتي" },
+  { label: "Jawi: Suku Kata Terbuka & Tertutup", subj: "جاوي", topic: "سوكو كات تربوك دان ترتوتوڤ", obj: "موريد داڤت مڠيجا دان منوليس 5 ڤركاتاءن جاوي.", act: "1. ڤنرڠن د ڤاڤن ڤوتيه<br>2. لاتيهن منوليس<br>3. سيمقن", bbm: "لمبارن كرجا" },
+  { label: "Bahasa Arab: Ucapan Salam & Perkenalan", subj: "بهاس عرب", topic: "التعارف والتحية", obj: "موريد داڤت مڽبوت اوچڤن سلام دڠن بتول.", act: "1. ديالوك ريڠكس<br>2. لاتيه توبي<br>3. سوءال جواب", bbm: "كاد ايمبسن" }
+];
+
+const DAY_JAWI = { Isnin: "إثنين", Selasa: "ثلاث", Khamis: "خميس" };
+const DAY_OFFSET = { Isnin: 0, Selasa: 1, Khamis: 3 };
+
+function getGasUrl() { try { return localStorage.getItem("skss_gas_url") || ""; } catch (e) { return ""; } }
+function getAdminPin() { try { return localStorage.getItem("skss_admin_pin") || DEFAULT_ADMIN_PIN; } catch (e) { return DEFAULT_ADMIN_PIN; } }
+function getCoordPin() { try { return localStorage.getItem("skss_coord_pin") || DEFAULT_COORD_PIN; } catch (e) { return DEFAULT_COORD_PIN; } }
+function getRPHKey(tId, week, day) { return `${tId}_W${week}_${day}`; }
+
+function computeDateForWeekDay(weekNum, dayName) {
+  // Asas Sesi 2027 (Kumpulan B): Isnin Minggu 1 = 4 Januari 2027
+  const base = new Date(2027, 0, 4);
+  base.setDate(base.getDate() + (Math.max(1, parseInt(weekNum) || 1) - 1) * 7 + (DAY_OFFSET[dayName] || 0));
+  return base.toISOString().split("T")[0];
+}
+
+function initWeekAndRPT() {
+  const wkSel = document.getElementById("weekInput");
+  wkSel.innerHTML = "";
+  for (let i = 1; i <= 42; i++) {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = "Minggu " + i;
+    wkSel.appendChild(opt);
+  }
+  const rptSel = document.getElementById("rptSelect");
+  RPT_BANK.forEach((r, idx) => {
+    const opt = document.createElement("option");
+    opt.value = idx;
+    opt.textContent = r.label;
+    rptSel.appendChild(opt);
+  });
+}
+
+function syncTeacherDropdowns() {
+  const l = document.getElementById("loginTeacher");
+  const m = document.getElementById("teacherSelect");
+  const cur = m.value;
+  l.innerHTML = ""; m.innerHTML = "";
+  TEACHERS.forEach((t, i) => {
+    const o1 = document.createElement("option"); o1.value = t.id; o1.textContent = `${i+1}. ${t.name.toUpperCase()}`; l.appendChild(o1);
+    const o2 = document.createElement("option"); o2.value = t.id; o2.textContent = `${t.name} (${t.session || "Sesi Pagi / Petang"})`; m.appendChild(o2);
+  });
+  if (TEACHERS.some(t => t.id === cur)) m.value = cur;
+}
+
+function renderSlots(slots) {
+  const tbody = document.getElementById("slotsBody");
+  tbody.innerHTML = "";
+  const list = (slots && slots.length) ? slots : [
+    { time: "8.00 - 9.00 ڤاڬي", cls: "", subj: "", topic: "", obj: "", act: "", bbm: "" },
+    { time: "10.00 - 10.30 ڤاڬي", cls: "", subj: "", topic: "", obj: "", act: "", bbm: "" },
+    { time: "10.30 - 11.00 ڤاڬي", cls: "", subj: "", topic: "", obj: "", act: "", bbm: "" }
+  ];
+  list.forEach(s => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td contenteditable="true" class="slot-area"><strong>ماس:</strong> ${s.time}<br><br><strong>كلس:</strong> ${s.cls}</td>
+      <td contenteditable="true" class="slot-area"><strong>مات ڤلاجرن:</strong> ${s.subj}<br><br><strong>تاجوق:</strong> ${s.topic}</td>
+      <td contenteditable="true" class="slot-area"><strong>اوبجيكتيف:</strong> ${s.obj}<br><br><strong>اكتيويتي:</strong><br>${(s.act || "").replace(/\n/g,"<br>")}<br><br><strong>BBM:</strong> ${s.bbm}</td>
+      <td contenteditable="true" class="slot-area">___ / ___ موريد منچاڤاي اوبجيكتيف.<br><br><strong>چاتتن:</strong></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function autoFillSchedule(forceTemplate = false) {
+  const tId = document.getElementById("teacherSelect").value;
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const teacher = TEACHERS.find(t => t.id === tId) || TEACHERS[0];
+  const autoDate = computeDateForWeekDay(week, day);
+
+  document.getElementById("dateInput").value = autoDate;
+  document.getElementById("f_teacher").textContent = teacher.jawi;
+  document.getElementById("f_week").textContent = week;
+  document.getElementById("f_day").textContent = DAY_JAWI[day] || day;
+  document.getElementById("f_date").textContent = autoDate;
+  document.getElementById("reviewBox").style.display = (day === "Khamis" || isCoordMode) ? "block" : "none";
+
+  const key = getRPHKey(tId, week, day);
+  let savedRec = ONLINE_RECORDS[key];
+  if (!savedRec) {
+    try { const raw = localStorage.getItem("skss_rec_" + key); if (raw) savedRec = JSON.parse(raw); } catch (e) {}
+  }
+
+  if (!forceTemplate && savedRec && savedRec.slots_html) {
+    document.getElementById("slotsBody").innerHTML = savedRec.slots_html;
+    if (savedRec.review_text) document.getElementById("f_review").innerHTML = savedRec.review_text;
+    if (savedRec.reviewed_date) document.getElementById("f_review_date").textContent = savedRec.reviewed_date;
+  } else {
+    renderSlots(teacher.schedule && teacher.schedule[day]);
+    document.getElementById("f_review").innerHTML = "<strong>اولسن:</strong><br><br><br>";
+    document.getElementById("f_review_date").textContent = "........................";
+  }
+  if (isCoordMode) updateCoordStatusBadge();
+}
+
+function applyRPT() {
+  const idx = document.getElementById("rptSelect").value;
+  if (idx === "") return;
+  const r = RPT_BANK[parseInt(idx)];
+  const firstRow = document.querySelector("#slotsBody tr");
+  if (!firstRow) return;
+  const cells = firstRow.querySelectorAll("td");
+  cells[1].innerHTML = `<strong>مات ڤلاجرن:</strong> ${r.subj}<br><br><strong>تاجوق:</strong> ${r.topic}`;
+  cells[2].innerHTML = `<strong>اوبجيكتيف:</strong> ${r.obj}<br><br><strong>اكتيويتي:</strong><br>${r.act}<br><br><strong>BBM:</strong> ${r.bbm}`;
+}
+
+function applyQuickRef() {
+  const txt = document.getElementById("quickRefSelect").value;
+  document.querySelectorAll("#slotsBody tr").forEach(tr => {
+    const td = tr.querySelectorAll("td")[3];
+    if (td) td.innerHTML = `${txt}<br><br><strong>چاتتن:</strong>`;
+  });
+}
+
+async function saveCurrentRPH(overrideStatus = null, overrideRevDate = null) {
+  const tId = document.getElementById("teacherSelect").value;
+  const teacher = TEACHERS.find(t => t.id === tId) || TEACHERS[0];
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const date = document.getElementById("dateInput").value;
+  const key = getRPHKey(tId, week, day);
+
+  const payload = {
+    action: "saveRPH",
+    key,
+    teacher_id: tId,
+    teacher_name: teacher.name,
+    week,
+    day,
+    date,
+    slots_html: document.getElementById("slotsBody").innerHTML,
+    review_text: document.getElementById("f_review").innerHTML,
+    status: overrideStatus || "Dihantar",
+    reviewed_date: overrideRevDate || ""
+  };
+
+  ONLINE_RECORDS[key] = payload;
+  try { localStorage.setItem("skss_rec_" + key, JSON.stringify(payload)); } catch (e) {}
+
+  const gasUrl = getGasUrl();
+  if (gasUrl) {
+    try {
+      await fetch(gasUrl, { method: "POST", mode: "no-cors", body: JSON.stringify(payload) });
+      setSyncStatus("Tersegerak (Google Sheet)", true);
+      alert("e-RPH berjaya disimpan dan dihantar ke Google Sheet!");
+      return;
+    } catch (e) {}
+  }
+  alert("e-RPH disimpan secara tempatan (Local). Masukkan URL Apps Script di Panel Admin untuk segerak atas talian.");
+}
+
+async function syncFromSheet() {
+  const gasUrl = getGasUrl();
+  if (!gasUrl) { setSyncStatus("Mod Luar Talian / Local", false); return; }
+  try {
+    const res = await fetch(gasUrl + "?action=getAll");
+    const data = await res.json();
+    if (data && data.ok) {
+      if (Array.isArray(data.teachers) && data.teachers.length > 0) {
+        data.teachers.forEach(gt => {
+          const ex = TEACHERS.find(x => x.id === gt.id);
+          if (ex) { ex.pin = String(gt.pin); ex.name = gt.name; ex.jawi = gt.jawi; }
+          else { TEACHERS.push({ id: gt.id, name: gt.name, jawi: gt.jawi, pin: String(gt.pin), session: gt.session || "Sesi Pagi / Petang", schedule: {} }); }
+        });
+        syncTeacherDropdowns();
+      }
+      if (Array.isArray(data.records)) {
+        data.records.forEach(r => { ONLINE_RECORDS[r.key] = r; });
+      }
+      setSyncStatus("Tersegerak (Google Sheet)", true);
+      autoFillSchedule(false);
+    }
+  } catch (e) {
+    setSyncStatus("Gagal Segerak / Local", false);
+  }
+}
+
+function setSyncStatus(text, ok) {
+  const el = document.getElementById("syncStatus");
+  el.textContent = text;
+  el.className = ok ? "sync-pill sync-ok" : "sync-pill";
+}
+
+function saveGasUrl() {
+  const u = document.getElementById("gasUrlInput").value.trim();
+  try { localStorage.setItem("skss_gas_url", u); } catch (e) {}
+  syncFromSheet();
+  alert("URL Apps Script disimpan.");
+}
+
+function printFullWeek() {
+  const tId = document.getElementById("teacherSelect").value;
+  const week = document.getElementById("weekInput").value;
+  const teacher = TEACHERS.find(t => t.id === tId) || TEACHERS[0];
+  const area = document.getElementById("weekPrintArea");
+  area.innerHTML = "";
+  ["Isnin", "Selasa", "Khamis"].forEach(day => {
+    const key = getRPHKey(tId, week, day);
+    const saved = ONLINE_RECORDS[key] || (() => { try { return JSON.parse(localStorage.getItem("skss_rec_" + key)); } catch (e) { return null; } })();
+    const dStr = computeDateForWeekDay(week, day);
+    const clone = document.getElementById("printArea").cloneNode(true);
+    clone.id = "";
+    clone.querySelector("#f_teacher").textContent = teacher.jawi;
+    clone.querySelector("#f_week").textContent = week;
+    clone.querySelector("#f_day").textContent = DAY_JAWI[day];
+    clone.querySelector("#f_date").textContent = dStr;
+    if (saved && saved.slots_html) {
+      clone.querySelector("#slotsBody").innerHTML = saved.slots_html;
+    } else {
+      const tb = clone.querySelector("#slotsBody");
+      tb.innerHTML = "";
+      const list = (teacher.schedule && teacher.schedule[day]) || [];
+      list.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="slot-area"><strong>ماس:</strong> ${s.time}<br><br><strong>كلس:</strong> ${s.cls}</td><td class="slot-area"><strong>مات ڤلاجرن:</strong> ${s.subj}<br><br><strong>تاجوق:</strong> ${s.topic}</td><td class="slot-area"><strong>اوبجيكتيف:</strong> ${s.obj}<br><br><strong>اكتيويتي:</strong><br>${(s.act||"").replace(/\n/g,"<br>")}<br><br><strong>BBM:</strong> ${s.bbm}</td><td class="slot-area">___ / ___ موريد منچاڤاي اوبجيكتيف.<br><br><strong>چاتتن:</strong></td>`;
+        tb.appendChild(tr);
+      });
+    }
+    clone.querySelector("#reviewBox").style.display = (day === "Khamis") ? "block" : "none";
+    area.appendChild(clone);
+  });
+  const main = document.getElementById("printContainer");
+  main.style.display = "none";
+  area.style.display = "block";
+  window.print();
+  area.style.display = "none";
+  main.style.display = "block";
+}
+
+function attemptLogin() {
+  const tId = document.getElementById("loginTeacher").value;
+  const pin = document.getElementById("loginPin").value.trim();
+  const t = TEACHERS.find(x => x.id === tId);
+  if (t && String(t.pin) === pin) {
+    document.getElementById("loginErr").style.display = "none";
+    document.getElementById("loginModal").style.display = "none";
+    document.getElementById("teacherSelect").value = tId;
+    document.getElementById("userBadge").textContent = "Guru: " + t.name;
+    autoFillSchedule(false);
+  } else {
+    document.getElementById("loginErr").style.display = "block";
+  }
+}
+
+function logoutUser() {
+  document.getElementById("loginPin").value = "";
+  document.getElementById("loginModal").style.display = "flex";
+}
+
+function openCoordModal() { document.getElementById("coordLoginModal").style.display = "flex"; }
+function verifyCoord() {
+  if (document.getElementById("coordPinInput").value.trim() === getCoordPin()) {
+    isCoordMode = true;
+    document.getElementById("coordLoginModal").style.display = "none";
+    document.getElementById("loginModal").style.display = "none";
+    document.getElementById("coordBanner").style.display = "flex";
+    document.getElementById("userBadge").textContent = "Mod: Guru Penyelaras";
+    document.getElementById("reviewBox").style.display = "block";
+    openCoordOverview();
+  } else {
+    document.getElementById("coordErr").style.display = "block";
+  }
+}
+function exitCoordMode() {
+  isCoordMode = false;
+  document.getElementById("coordBanner").style.display = "none";
+  logoutUser();
+}
+
+function approveCurrentRPH() {
+  const now = new Date().toLocaleDateString("ms-MY");
+  document.getElementById("f_review_date").textContent = now;
+  saveCurrentRPH("Disemak", now);
+  updateCoordStatusBadge();
+}
+
+function updateCoordStatusBadge() {
+  const tId = document.getElementById("teacherSelect").value;
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  const key = getRPHKey(tId, week, day);
+  const rec = ONLINE_RECORDS[key] || (() => { try { return JSON.parse(localStorage.getItem("skss_rec_" + key)); } catch (e) { return null; } })();
+  const badge = document.getElementById("coordStatusText");
+  if (rec && rec.status === "Disemak") {
+    badge.textContent = "Status: Disemak (" + (rec.reviewed_date || "") + ")";
+    badge.className = "sync-pill sync-ok";
+  } else if (rec && rec.status === "Dihantar") {
+    badge.textContent = "Status: Dihantar (Menunggu Semakan)";
+    badge.className = "sync-pill";
+  } else {
+    badge.textContent = "Status: Belum Dihantar";
+    badge.className = "sync-pill";
+  }
+}
+
+function openCoordOverview() {
+  const week = document.getElementById("weekInput").value;
+  const day = document.getElementById("daySelect").value;
+  let sentCount = 0, revCount = 0;
+  const tbody = document.getElementById("coordOverviewBody");
+  tbody.innerHTML = "";
+  TEACHERS.forEach((t, idx) => {
+    const key = getRPHKey(t.id, week, day);
+    const rec = ONLINE_RECORDS[key] || (() => { try { return JSON.parse(localStorage.getItem("skss_rec_" + key)); } catch (e) { return null; } })();
+    let pill = '<span class="status-pill status-wait">Belum Hantar</span>';
+    if (rec && rec.status === "Disemak") { revCount++; sentCount++; pill = `<span class="status-pill status-ok">Disemak (${rec.reviewed_date || ""})</span>`; }
+    else if (rec) { sentCount++; pill = '<span class="status-pill status-sent">Dihantar</span>'; }
+    const waText = encodeURIComponent(`Assalamualaikum Ustazah ${t.name}, mohon kemaskini / hantar e-RPH KAFA SK Sungai Soi bagi Minggu ${week} (${day}). Terima kasih.`);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td>${t.name}</td>
+      <td>${pill}</td>
+      <td style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn-green" style="padding:4px 8px; font-size:0.76rem;" onclick="jumpToTeacherRPH('${t.id}')">Semak e-RPH</button>
+        <a href="https://wa.me/?text=${waText}" target="_blank" style="text-decoration:none; background:#25d366; color:#fff; padding:4px 8px; border-radius:6px; font-size:0.76rem; font-weight:600;">Peringatan WA</a>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById("coordStats").innerHTML = `
+    <div class="stat-card"><div class="num">${TEACHERS.length}</div><div class="lbl">Jumlah Guru</div></div>
+    <div class="stat-card"><div class="num">${sentCount}/${TEACHERS.length}</div><div class="lbl">Telah Dihantar</div></div>
+    <div class="stat-card"><div class="num">${revCount}/${TEACHERS.length}</div><div class="lbl">Telah Disemak</div></div>
+  `;
+  document.getElementById("coordOverviewModal").style.display = "flex";
+}
+
+function jumpToTeacherRPH(tId) {
+  document.getElementById("teacherSelect").value = tId;
+  document.getElementById("coordOverviewModal").style.display = "none";
+  autoFillSchedule(false);
+}
+
+function openAdminModal() { document.getElementById("adminLoginModal").style.display = "flex"; }
+function verifyAdmin() {
+  if (document.getElementById("adminPinInput").value.trim() === getAdminPin()) {
+    document.getElementById("adminLoginModal").style.display = "none";
+    document.getElementById("loginModal").style.display = "none";
+    document.getElementById("adminPanel").style.display = "block";
+    document.getElementById("gasUrlInput").value = getGasUrl();
+    renderAdminTable();
+  } else {
+    document.getElementById("adminErr").style.display = "block";
+  }
+}
+
+function renderAdminTable() {
+  const tbody = document.getElementById("adminTeacherTable");
+  tbody.innerHTML = "";
+  TEACHERS.forEach((t, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${i+1}</td><td>${t.name}</td><td class="jawi">${t.jawi}</td><td><input id="pin_${t.id}" value="${t.pin}" style="width:100%; padding:4px;"></td><td><button class="btn-primary" style="padding:4px 8px; font-size:0.75rem;" onclick="updateTeacherPin('${t.id}')">Simpan</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+async function updateTeacherPin(tId) {
+  const val = document.getElementById("pin_" + tId).value.trim();
+  const t = TEACHERS.find(x => x.id === tId);
+  if (!t || !val) return;
+  t.pin = val;
+  const gasUrl = getGasUrl();
+  if (gasUrl) { try { await fetch(gasUrl, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "saveTeacherPin", id: tId, pin: val }) }); } catch (e) {} }
+  alert("Kod akses dikemaskini.");
+}
+
+async function addNewTeacher() {
+  const name = document.getElementById("newTeacherName").value.trim();
+  const jawi = document.getElementById("newTeacherJawi").value.trim();
+  const pin = document.getElementById("newTeacherPin").value.trim();
+  if (!name || !jawi || !pin) { alert("Lengkapkan semua ruangan."); return; }
+  const id = "guru_" + Date.now();
+  TEACHERS.push({ id, name, jawi, pin, session: "Sesi Pagi / Petang", schedule: {} });
+  syncTeacherDropdowns(); renderAdminTable();
+  const gasUrl = getGasUrl();
+  if (gasUrl) { try { await fetch(gasUrl, { method: "POST", mode: "no-cors", body: JSON.stringify({ action: "addTeacher", id, name, jawi, pin }) }); } catch (e) {} }
+  alert("Guru baharu ditambah!");
+}
+
+function updateAdminPin() {
+  const v = document.getElementById("newAdminPin").value.trim();
+  if (v) { try { localStorage.setItem("skss_admin_pin", v); } catch (e) {} alert("Kod Admin ditukar."); }
+}
+function updateCoordPin() {
+  const v = document.getElementById("newCoordPin").value.trim();
+  if (v) { try { localStorage.setItem("skss_coord_pin", v); } catch (e) {} alert("Kod Penyelaras ditukar."); }
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify({ school: "SK Sungai Soi", sheetId: SHEET_ID, records: ONLINE_RECORDS }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ERPH_SKSS_2027_Backup.json"; a.click();
+}
+
+function applyLogoSrc(imgId, cls, src) {
+  const el = document.getElementById(imgId);
+  if (el) { el.src = src; el.style.display = "block"; }
+  document.querySelectorAll("." + cls).forEach(img => {
+    img.src = src;
+    img.style.display = "block";
+  });
+}
+
+function loadLogo(input, imgId, key) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const cls = (imgId === "logoSKSS") ? "logo-skss-sync" : "logo-jakim-sync";
+  const r = new FileReader();
+  r.onload = e => { applyLogoSrc(imgId, cls, e.target.result); try { localStorage.setItem(key, e.target.result); } catch (err) {} };
+  r.readAsDataURL(f);
+}
+
+function restoreLogos() {
+  try {
+    const a = localStorage.getItem("skss_logo_b64"), b = localStorage.getItem("jakim_logo_b64");
+    if (a) applyLogoSrc("logoSKSS", "logo-skss-sync", a);
+    if (b) applyLogoSrc("logoJAKIM", "logo-jakim-sync", b);
+  } catch (e) {}
+}
+
+["teacherSelect", "weekInput", "daySelect"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => autoFillSchedule(false));
+});
+
+initWeekAndRPT();
+syncTeacherDropdowns();
+restoreLogos();
+autoFillSchedule(false);
+syncFromSheet();
+</script>
+</body>
+</html>
